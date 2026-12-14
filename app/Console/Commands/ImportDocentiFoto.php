@@ -50,8 +50,8 @@ class ImportDocentiFoto extends Command
                 $key = DocenteName::key($nome);
                 $id = $key === null ? null : DocenteName::slug($key);
 
-                // only teachers in the OPIS data are worth a request, and once is enough:
-                // many are listed by more than one department
+                // only teachers in the OPIS data are worth a request, and none once a photo
+                // is found: many are listed by more than one department
                 if ($id === null || !isset($docenti[$id]) || isset($visti[$id]))
                     continue;
 

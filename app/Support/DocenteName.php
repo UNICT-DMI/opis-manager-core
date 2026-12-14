@@ -154,6 +154,11 @@ class DocenteName
      */
     private static function title(string $value): string
     {
-        return Str::title(trim(preg_replace('/\s+/', ' ', $value)));
+        $title = Str::title(trim(preg_replace('/\s+/', ' ', $value)));
+
+        // Str::title lowercases after an apostrophe: D'Agata, Dell'Osso
+        return preg_replace_callback("/(?<=['’`])\\p{Ll}/u", function (array $m) {
+            return mb_strtoupper($m[0]);
+        }, $title);
     }
 }

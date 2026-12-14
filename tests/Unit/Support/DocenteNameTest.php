@@ -100,4 +100,11 @@ class DocenteNameTest extends TestCase
 
         $this->assertEquals('Spatola Corrado', $nome);
     }
+
+    /** @test */
+    public function capitalizes_the_letter_after_an_apostrophe(): void
+    {
+        $this->assertEquals('D\'Agata Antonio', DocenteName::displayName(['D\'AGATA ANTONIO' => ['2024/2025']]));
+        $this->assertEquals('Dell\'Osso Riccardo', DocenteName::displayName(['DELL\'OSSO RICCARDO' => ['2024/2025']]));
+    }
 }

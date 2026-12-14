@@ -55,14 +55,22 @@ class ImportDocentiFoto extends Command
                 if ($id === null || !isset($docenti[$id]) || isset($visti[$id]))
                     continue;
 
-                $visti[$id] = true;
                 $conosciuti++;
-                $foto = $this->foto($url);
+                $xpath = $this->pagina($url);
+
+                // a failed request says nothing about the photo: keep what is stored
+                if ($xpath === null)
+                    continue;
+
+                $foto = $this->foto($xpath, $url);
 
                 if ($foto === null) {
                     DocenteFoto::where('docente', $id)->where('profilo_url', $url)->delete();
                     continue;
                 }
+
+                // a teacher without a photo here may still have one on another site
+                $visti[$id] = true;
 
                 DocenteFoto::updateOrCreate(['docente' => $id], [
                     'nome'          => $nome,
@@ -111,15 +119,12 @@ class ImportDocentiFoto extends Command
     /**
      * Indirizzo assoluto della foto nel profilo, o null se il docente non ne ha una.
      *
-     * @param  string $profilo
+     * @param  DOMXPath $xpath  pagina del profilo
+     * @param  string   $profilo
      * @return string|null
      */
-    private function foto(string $profilo): ?string
+    private function foto(DOMXPath $xpath, string $profilo): ?string
     {
-        $xpath = $this->pagina($profilo);
-        if ($xpath === null)
-            return null;
-
         $img = $xpath->query(config('docenti.foto.foto'))->item(0);
         $src = $img === null ? '' : trim($img->getAttribute('src'));
 

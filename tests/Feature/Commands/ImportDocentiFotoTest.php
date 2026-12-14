@@ -96,6 +96,42 @@ class ImportDocentiFotoTest extends TestCase
     }
 
     /** @test */
+    public function looks_on_the_next_site_when_the_first_has_no_photo(): void
+    {
+        Http::fake([
+            'web.dmi.unict.it/it/docenti'                   => Http::response(self::elenco(['giuseppe.zappala' => 'ZAPPALÀ Giuseppe'])),
+            'web.dmi.unict.it/docenti/giuseppe.zappala'     => Http::response(self::profilo(null)),
+            'www.dieei.unict.it/it/docenti'                 => Http::response(self::elenco(['giuseppe.zappala' => 'ZAPPALA\' Giuseppe'])),
+            'www.dieei.unict.it/docenti/giuseppe.zappala'   => Http::response(self::profilo('/foto_docenti/9.jpg')),
+        ]);
+
+        $this->artisan('docenti:foto')->assertExitCode(0);
+
+        $this->assertEquals('https://www.dieei.unict.it/foto_docenti/9.jpg', DocenteFoto::find('giuseppe-zappala')->foto_url);
+    }
+
+    /** @test */
+    public function keeps_the_stored_photo_when_the_profile_fails_to_load(): void
+    {
+        DocenteFoto::create([
+            'docente'       => 'allegra-dario',
+            'nome'          => 'ALLEGRA Dario',
+            'foto_url'      => 'https://web.dmi.unict.it/foto_docenti/115.png',
+            'profilo_url'   => 'https://web.dmi.unict.it/docenti/dario.allegra',
+            'sito'          => 'web.dmi.unict.it',
+        ]);
+        Http::fake([
+            'web.dmi.unict.it/it/docenti'               => Http::response(self::elenco(['dario.allegra' => 'ALLEGRA Dario'])),
+            'web.dmi.unict.it/docenti/dario.allegra'    => Http::response('', 503),
+            'www.dieei.unict.it/*'                      => Http::response('', 404),
+        ]);
+
+        $this->artisan('docenti:foto')->assertExitCode(0);
+
+        $this->assertNotNull(DocenteFoto::find('allegra-dario'));
+    }
+
+    /** @test */
     public function drops_a_photo_removed_from_the_profile(): void
     {
         DocenteFoto::create([

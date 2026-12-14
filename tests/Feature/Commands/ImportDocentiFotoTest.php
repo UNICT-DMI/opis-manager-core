@@ -31,7 +31,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->seed(\DipartimentoTableSeeder::class);
         $this->seed(\CorsoDiStudiTableSeeder::class);
 
-        foreach (['ALLEGRA DARIO', 'ZAPPALA\' GIUSEPPE', 'ROSSI MARIO'] as $docente) {
+        foreach (['ALLEGRA DARIO', 'ZAPPALA\' GIUSEPPE', 'ROSSI MARIO', 'CAVALLARO ANDREA', 'GRECO ANTONIO LUCA', 'GRECO ANTONIO MARIA'] as $docente) {
             factory(Insegnamento::class)->create([
                 'docente'   => $docente,
                 'id_cds'    => CorsoDiStudi::first()->id,
@@ -92,6 +92,32 @@ class ImportDocentiFotoTest extends TestCase
         });
         Http::assertSent(function ($request) {
             return $request->hasHeader('User-Agent', config('docenti.foto.user_agent'));
+        });
+    }
+
+    /** @test */
+    public function matches_a_name_with_extra_middle_names_only_when_unambiguous(): void
+    {
+        Http::fake([
+            'web.dmi.unict.it/it/docenti'                       => Http::response(self::elenco([
+                'andrea.cavallaro'  => 'Cavallaro Andrea Sebastiano Giovanni',
+                'antonio.greco'     => 'Greco Antonio',
+                'mario.bianchi'     => 'Bianchi Mario',
+            ])),
+            'web.dmi.unict.it/docenti/andrea.cavallaro'         => Http::response(self::profilo('/foto_docenti/1.jpg')),
+            'www.dieei.unict.it/*'                              => Http::response('', 404),
+        ]);
+
+        $this->artisan('docenti:foto')->assertExitCode(0);
+
+        $this->assertEquals('https://web.dmi.unict.it/foto_docenti/1.jpg', DocenteFoto::find('andrea-cavallaro')->foto_url);
+        $this->assertEquals(1, DocenteFoto::count());
+        // two OPIS teachers fit "Greco Antonio", and "Bianchi Mario" shares one word only
+        Http::assertNotSent(function ($request) {
+            return in_array($request->url(), [
+                'https://web.dmi.unict.it/docenti/antonio.greco',
+                'https://web.dmi.unict.it/docenti/mario.bianchi',
+            ]);
         });
     }
 

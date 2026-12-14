@@ -34,6 +34,9 @@ class ImportDocentiFoto extends Command
     public function handle()
     {
         $docenti = DocenteController::docenti();
+        $parole = array_map(function (string $id) {
+            return explode('-', $id);
+        }, array_combine(array_keys($docenti), array_keys($docenti)));
         $soloSiti = $this->option('sito');
         $visti = [];
 
@@ -49,6 +52,9 @@ class ImportDocentiFoto extends Command
             foreach ($profili as $url => $nome) {
                 $key = DocenteName::key($nome);
                 $id = $key === null ? null : DocenteName::slug($key);
+
+                if ($id !== null && !isset($docenti[$id]))
+                    $id = self::unicoCompatibile(explode('-', $id), $parole);
 
                 // only teachers in the OPIS data are worth a request, and none once a photo
                 // is found: many are listed by more than one department
@@ -88,6 +94,39 @@ class ImportDocentiFoto extends Command
         }
 
         return 0;
+    }
+
+    /**
+     * Il docente il cui nome contiene tutte le parole del nome elencato, o viceversa
+     * (secondi nomi presenti solo da una parte), purché sia l'unico e le parole in
+     * comune siano almeno due.
+     *
+     * @param  array $elencato  parole del nome sul sito
+     * @param  array $parole    id => parole del nome di ogni docente
+     * @return string|null
+     */
+    private static function unicoCompatibile(array $elencato, array $parole): ?string
+    {
+        $trovato = null;
+
+        // particles like "di" or "la" don't tell people apart
+        $particelle = ['d', 'da', 'de', 'del', 'della', 'di', 'la', 'le', 'li', 'lo'];
+
+        foreach ($parole as $id => $docente) {
+            $comuni = count(array_intersect($elencato, $docente));
+            $significative = count(array_diff(array_intersect($elencato, $docente), $particelle));
+            if ($significative < 2)
+                continue;
+            if ($comuni < 2 || ($comuni !== count($elencato) && $comuni !== count($docente)))
+                continue;
+
+            if ($trovato !== null)
+                return null;
+
+            $trovato = $id;
+        }
+
+        return $trovato;
     }
 
     /**

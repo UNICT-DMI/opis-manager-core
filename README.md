@@ -114,6 +114,8 @@ Teacher photos are links to the department websites, collected by a command that
 $ php artisan docenti:foto
 ```
 
+`--sito=web.dmi.unict.it` limits a run to one site, and `--solo-mancanti` skips the teachers that already have a photo.
+
 ## Docker Compose
 
 Configure the .env file using as `DB_HOST=db`, keep the variable`DB_PASSWORD=` empty.

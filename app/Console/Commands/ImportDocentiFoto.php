@@ -216,7 +216,11 @@ class ImportDocentiFoto extends Command
         $img = $xpath->query(config('docenti.foto.foto'))->item(0);
         $src = $img === null ? '' : trim($img->getAttribute('src'));
 
-        return $src === '' ? null : $this->assoluto($profilo, $src);
+        // some profiles inline the image as a data: URI, too big to store and not a link
+        if ($src === '' || !preg_match('#^(https?://|/)#', $src))
+            return null;
+
+        return $this->assoluto($profilo, $src);
     }
 
     /**

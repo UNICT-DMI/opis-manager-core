@@ -66,7 +66,7 @@ class ImportDocentiFotoTest extends TestCase
             ])),
             'web.dmi.unict.it/docenti/dario.allegra'        => Http::response(self::profilo('/foto_docenti/115.png?261214')),
             'web.dmi.unict.it/docenti/giuseppe.zappala'     => Http::response(self::profilo('https://www.dieei.unict.it/foto_docenti/9.jpg')),
-            'web.dmi.unict.it/docenti/mario.rossi'          => Http::response(self::profilo(null)),
+            'web.dmi.unict.it/docenti/mario.rossi'          => Http::response(self::profilo('data:image/jpg;base64,/9j/4AAQ')),
             'www.dieei.unict.it/it/docenti'                 => Http::response(self::elenco([
                 'giuseppe.zappala'  => 'Giuseppe Zappala\'',
             ])),

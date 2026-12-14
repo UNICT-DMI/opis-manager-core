@@ -1,0 +1,178 @@
+<?php
+
+namespace App\Console\Commands;
+
+use DOMXPath;
+use DOMDocument;
+use App\Models\DocenteFoto;
+use App\Support\DocenteName;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Http;
+use App\Http\Controllers\DocenteController;
+
+class ImportDocentiFoto extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'docenti:foto {--sito=* : Limita l\'importazione a questi siti (es. web.dmi.unict.it)}';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Importa gli indirizzi delle foto dei docenti dai siti dei dipartimenti';
+
+    /**
+     * Execute the console command.
+     *
+     * @return int
+     */
+    public function handle()
+    {
+        $docenti = DocenteController::docenti();
+        $soloSiti = $this->option('sito');
+        $visti = [];
+
+        foreach (config('docenti.foto.siti') as $sito) {
+            $host = parse_url($sito['base'], PHP_URL_HOST);
+            if ($soloSiti && !in_array($host, $soloSiti, true))
+                continue;
+
+            $profili = $this->profili($sito);
+            $trovate = 0;
+            $conosciuti = 0;
+
+            foreach ($profili as $url => $nome) {
+                $key = DocenteName::key($nome);
+                $id = $key === null ? null : DocenteName::slug($key);
+
+                // only teachers in the OPIS data are worth a request, and once is enough:
+                // many are listed by more than one department
+                if ($id === null || !isset($docenti[$id]) || isset($visti[$id]))
+                    continue;
+
+                $visti[$id] = true;
+                $conosciuti++;
+                $foto = $this->foto($url);
+
+                if ($foto === null) {
+                    DocenteFoto::where('docente', $id)->where('profilo_url', $url)->delete();
+                    continue;
+                }
+
+                DocenteFoto::updateOrCreate(['docente' => $id], [
+                    'nome'          => $nome,
+                    'foto_url'      => $foto,
+                    'profilo_url'   => $url,
+                    'sito'          => $host,
+                ]);
+                $trovate++;
+            }
+
+            $this->info(sprintf(
+                '%s: %d profili, %d docenti presenti nei dati OPIS, %d con foto',
+                $host, count($profili), $conosciuti, $trovate
+            ));
+        }
+
+        return 0;
+    }
+
+    /**
+     * Profili elencati nelle pagine dei docenti del sito: url => nome.
+     *
+     * @param  array $sito
+     * @return array
+     */
+    private function profili(array $sito): array
+    {
+        $profili = [];
+
+        foreach ($sito['elenchi'] as $elenco) {
+            $xpath = $this->pagina($sito['base'] . $elenco);
+            if ($xpath === null)
+                continue;
+
+            foreach ($xpath->query(config('docenti.foto.elenco')) as $link) {
+                $nome = trim(preg_replace('/\s+/u', ' ', $link->textContent));
+
+                if ($nome !== '')
+                    $profili[$this->assoluto($sito['base'], $link->getAttribute('href'))] = $nome;
+            }
+        }
+
+        return $profili;
+    }
+
+    /**
+     * Indirizzo assoluto della foto nel profilo, o null se il docente non ne ha una.
+     *
+     * @param  string $profilo
+     * @return string|null
+     */
+    private function foto(string $profilo): ?string
+    {
+        $xpath = $this->pagina($profilo);
+        if ($xpath === null)
+            return null;
+
+        $img = $xpath->query(config('docenti.foto.foto'))->item(0);
+        $src = $img === null ? '' : trim($img->getAttribute('src'));
+
+        return $src === '' ? null : $this->assoluto($profilo, $src);
+    }
+
+    /**
+     * Scarica una pagina, una richiesta alla volta e con una pausa per non
+     * pesare sui siti dei dipartimenti.
+     *
+     * @param  string $url
+     * @return DOMXPath|null
+     */
+    private function pagina(string $url): ?DOMXPath
+    {
+        usleep(config('docenti.foto.pausa_ms') * 1000);
+
+        try {
+            $response = Http::withHeaders(['User-Agent' => config('docenti.foto.user_agent')])
+                ->timeout(20)
+                ->get($url);
+        } catch (\Exception $e) {
+            $this->warn("$url: {$e->getMessage()}");
+            return null;
+        }
+
+        if (!$response->successful()) {
+            $this->warn("$url: HTTP {$response->status()}");
+            return null;
+        }
+
+        $dom = new DOMDocument();
+        libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="UTF-8">' . $response->body());
+        libxml_clear_errors();
+
+        return new DOMXPath($dom);
+    }
+
+    /**
+     * Risolve un indirizzo relativo alla radice del sito (i siti usano solo
+     * indirizzi assoluti o che iniziano con /).
+     *
+     * @param  string $pagina
+     * @param  string $url
+     * @return string
+     */
+    private function assoluto(string $pagina, string $url): string
+    {
+        if (preg_match('#^https?://#', $url))
+            return $url;
+
+        $parti = parse_url($pagina);
+        return $parti['scheme'] . '://' . $parti['host'] . '/' . ltrim($url, '/');
+    }
+}

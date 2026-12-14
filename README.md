@@ -108,6 +108,12 @@ $ php artisan config:cache
 $ php artisan route:cache
 ```
 
+Teacher photos are links to the department websites, collected by a command that reads each department's teacher list and profile pages (about one request per second, so a full run takes a while). Run it once after deploying, then it runs monthly through the Laravel scheduler, if `php artisan schedule:run` is set up in cron:
+
+```sh
+$ php artisan docenti:foto
+```
+
 ## Docker Compose
 
 Configure the .env file using as `DB_HOST=db`, keep the variable`DB_PASSWORD=` empty.

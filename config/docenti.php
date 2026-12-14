@@ -54,4 +54,43 @@ return [
         'gabriele lanzafame'           => 'gabriele lanzafame natale',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Foto
+    |--------------------------------------------------------------------------
+    |
+    | Siti dei dipartimenti da cui il comando docenti:foto prende gli indirizzi
+    | delle foto. Usano tutti lo stesso tema Drupal: l'elenco in table#persone
+    | rimanda ai profili, e il profilo mostra la foto in div.avatar (assente se
+    | il docente non ne ha una). www.medicina e www.architettura sono esclusi
+    | perché elencano solo docenti già presenti negli altri siti.
+    |
+    */
+
+    'foto' => [
+        'user_agent' => 'OPIS-Manager teacher photo indexer (https://github.com/UNICT-DMI/opis-manager-core)',
+        'pausa_ms' => 1000,
+        'elenco' => "//table[@id='persone']//td/a[@href]",
+        'foto' => "//div[contains(concat(' ', normalize-space(@class), ' '), ' avatar ')]//img",
+        'siti' => [
+            ['base' => 'https://web.dmi.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.biometec.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.chirmed.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.dei.unict.it', 'elenchi' => ['/dipartimento/docenti']],
+            ['base' => 'https://www.dfa.unict.it', 'elenchi' => ['/it/lista-rubrica-docenti']],
+            ['base' => 'https://www.di3a.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.dicar.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.dieei.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.disfor.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.disum.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.dsbga.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.dsc.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.dsf.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.dsps.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.gfingrassia.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.lex.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.medclin.unict.it', 'elenchi' => ['/it/content/docenti']],
+        ],
+    ],
+
 ];

@@ -6,6 +6,7 @@ use Tests\TestCase;
 use App\Models\CorsoDiStudi;
 use App\Models\Insegnamento;
 use App\Models\SchedeOpis;
+use App\Models\DocenteFoto;
 use Illuminate\Support\Facades\Cache;
 use App\Http\Controllers\DocenteController;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -106,6 +107,26 @@ class DocenteControllerTest extends TestCase
         $response->assertJsonPath('insegnamenti.0.schedeopis.id_insegnamento', $audio->id);
         $this->assertCount(5, $response->json('insegnamenti.0.schedeopis.domande.0'));
         $response->assertJsonPath('insegnamenti.1.schedeopis', null);
+    }
+
+    /** @test */
+    public function returns_the_photo_of_each_docente_when_known(): void
+    {
+        DocenteFoto::create([
+            'docente'       => 'allegra-dario',
+            'nome'          => 'ALLEGRA Dario',
+            'foto_url'      => 'https://web.dmi.unict.it/foto_docenti/115.png',
+            'profilo_url'   => 'https://web.dmi.unict.it/docenti/dario.allegra',
+            'sito'          => 'web.dmi.unict.it',
+        ]);
+
+        $this->json('GET', 'api/v2/docenti')
+            ->assertJsonPath('0.foto', 'https://web.dmi.unict.it/foto_docenti/115.png')
+            ->assertJsonPath('1.foto', null);
+        $this->json('GET', 'api/v2/docenti/allegra-dario/insegnamenti')
+            ->assertJsonPath('foto', 'https://web.dmi.unict.it/foto_docenti/115.png');
+        $this->json('GET', 'api/v2/docenti/allegra-stefania/insegnamenti')
+            ->assertJsonPath('foto', null);
     }
 
     /** @test */

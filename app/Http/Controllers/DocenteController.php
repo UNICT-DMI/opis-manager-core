@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DocenteFoto;
 use App\Models\Insegnamento;
 use App\Support\DocenteName;
 use Illuminate\Support\Facades\DB;
@@ -33,13 +34,16 @@ class DocenteController extends Controller
      */
     public function index(): Response
     {
-        $docenti = array_map(function (array $docente) {
+        $foto = DocenteFoto::pluck('foto_url', 'docente');
+
+        $docenti = array_map(function (array $docente) use ($foto) {
             return [
                 'id'                => $docente['id'],
                 'nome'              => $docente['nome'],
                 'varianti'          => array_keys($docente['varianti']),
                 'anni'              => $docente['anni'],
                 'n_insegnamenti'    => $docente['n_insegnamenti'],
+                'foto'              => $foto[$docente['id']] ?? null,
             ];
         }, array_values(self::docenti()));
 
@@ -70,6 +74,7 @@ class DocenteController extends Controller
             'id'            => $docente['id'],
             'nome'          => $docente['nome'],
             'varianti'      => array_keys($docente['varianti']),
+            'foto'          => optional(DocenteFoto::find($id))->foto_url,
             'insegnamenti'  => DocenteInsegnamento::collection($insegnamenti)->resolve(),
         ]);
     }
@@ -79,7 +84,7 @@ class DocenteController extends Controller
      *
      * @return array
      */
-    private static function docenti(): array
+    public static function docenti(): array
     {
         return Cache::remember(self::CACHE_KEY, self::CACHE_TTL_SECONDS, function () {
             // MySQL's utf8mb4_unicode_ci would merge spellings differing only in case,

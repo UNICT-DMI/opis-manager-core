@@ -78,4 +78,26 @@ class DocenteNameTest extends TestCase
 
         $this->assertEquals('Lo Faro Maria Jose\' Irene', $nome);
     }
+
+    /** @test */
+    public function display_name_ignores_spellings_fixed_by_an_alias(): void
+    {
+        $nome = DocenteName::displayName([
+            'MARRANZANO MARINA'     => ['2017/2018', '2024/2025'],
+            'Maria MARRANZANO'      => ['2019/2020'],
+        ]);
+
+        $this->assertEquals('Marranzano Marina', $nome);
+    }
+
+    /** @test */
+    public function display_name_prefers_reliable_years_over_mixed_case(): void
+    {
+        $nome = DocenteName::displayName([
+            'SPATOLA CORRADO'       => ['2018/2019', '2024/2025'],
+            'Spatola CORRADO'       => ['2019/2020'],
+        ]);
+
+        $this->assertEquals('Spatola Corrado', $nome);
+    }
 }

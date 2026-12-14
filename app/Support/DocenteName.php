@@ -31,6 +31,19 @@ class DocenteName
      */
     public static function key(?string $raw): ?string
     {
+        $key = self::spellingKey($raw);
+
+        return $key === null ? null : (config('docenti.aliases', [])[$key] ?? $key);
+    }
+
+    /**
+     * Come key() ma senza alias: identifica la singola grafia.
+     *
+     * @param  string|null $raw
+     * @return string|null
+     */
+    private static function spellingKey(?string $raw): ?string
+    {
         if ($raw === null)
             return null;
 
@@ -43,9 +56,8 @@ class DocenteName
 
         $tokens = explode(' ', $normalized);
         sort($tokens, SORT_STRING);
-        $key = implode(' ', $tokens);
 
-        return config('docenti.aliases', [])[$key] ?? $key;
+        return implode(' ', $tokens);
     }
 
     /**
@@ -61,34 +73,53 @@ class DocenteName
 
     /**
      * Sceglie il nome da mostrare nel formato "Cognome Nome".
-     * Le varianti con maiuscole miste ("ALLEGRA Dario", "Dario ALLEGRA")
-     * indicano il cognome con certezza; altrimenti si usa la variante più
-     * recente scritta come "COGNOME NOME".
+     * Vince la grafia usata più di recente fuori dagli anni con ordine
+     * ambiguo, scartando quelle corrette da un alias (refusi, secondi nomi
+     * mancanti). Le grafie con maiuscole miste ("ALLEGRA Dario") servono
+     * solo a capire quale parte è il cognome quando l'ordine non è noto.
      *
      * @param  array $variants  nome grezzo => lista di anni accademici
      * @return string
      */
     public static function displayName(array $variants): string
     {
-        $latest = [];
-        foreach ($variants as $raw => $years)
-            $latest[$raw] = max($years);
+        $candidates = array_filter(array_keys($variants), function ($raw) {
+            return self::spellingKey((string) $raw) === self::key((string) $raw);
+        });
+        if (count($candidates) === 0)
+            $candidates = array_keys($variants);
 
-        arsort($latest, SORT_STRING);
+        usort($candidates, function ($a, $b) use ($variants) {
+            return strcmp(self::latestReliableYear($variants[$b]), self::latestReliableYear($variants[$a]))
+                ?: strcmp(max($variants[$b]), max($variants[$a]));
+        });
 
-        foreach (array_keys($latest) as $raw) {
+        $best = (string) $candidates[0];
+        $ordered = self::surnameFirst($best);
+        if ($ordered !== null)
+            return self::title($ordered);
+
+        if (self::latestReliableYear($variants[$best]) !== '')
+            return self::title($best);
+
+        foreach (array_keys($variants) as $raw) {
             $ordered = self::surnameFirst((string) $raw);
-            if ($ordered !== null)
+            if ($ordered !== null && self::spellingKey($ordered) === self::spellingKey($best))
                 return self::title($ordered);
         }
 
-        foreach (array_keys($latest) as $raw) {
-            $reliable = array_diff($variants[$raw], self::AMBIGUOUS_ORDER_YEARS);
-            if (count($reliable) > 0)
-                return self::title((string) $raw);
-        }
+        return self::title($best);
+    }
 
-        return self::title((string) array_keys($latest)[0]);
+    /**
+     * @param  array $years
+     * @return string  anno più recente con ordine "COGNOME NOME" affidabile, o ''
+     */
+    private static function latestReliableYear(array $years): string
+    {
+        $reliable = array_diff($years, self::AMBIGUOUS_ORDER_YEARS);
+
+        return count($reliable) > 0 ? max($reliable) : '';
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Insegnamento;
 use App\Support\DocenteName;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use App\Http\Resources\DocenteInsegnamento;
 use Symfony\Component\HttpFoundation\Response;
@@ -81,11 +82,14 @@ class DocenteController extends Controller
     private static function docenti(): array
     {
         return Cache::remember(self::CACHE_KEY, self::CACHE_TTL_SECONDS, function () {
+            // MySQL's utf8mb4_unicode_ci would merge spellings differing only in case,
+            // losing the mixed-case ones that tell surname and name apart
+            $docente = DB::getDriverName() === 'mysql' ? 'docente COLLATE utf8mb4_bin' : 'docente';
+
             $rows = Insegnamento::query()
-                ->select('docente', 'anno_accademico')
-                ->selectRaw('count(*) as totale')
+                ->selectRaw("$docente as docente, anno_accademico, count(*) as totale")
                 ->whereNotNull('docente')
-                ->groupBy('docente', 'anno_accademico')
+                ->groupByRaw("$docente, anno_accademico")
                 ->get();
 
             $docenti = [];

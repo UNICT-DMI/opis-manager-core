@@ -32,6 +32,7 @@ class DocenteInsegnamento extends JsonResource
             'nome_modulo'       => $this->nome_modulo,
             'ssd'               => $this->ssd,
             'id_cds'            => $this->id_cds,
+            'schedeopis'        => $this->schedeOpis === null ? null : (new StructuredSchedeOpis($this->schedeOpis))->resolve(),
             'cds'               => $cds === null ? null : [
                 'id'                => $cds->id,
                 'unict_id'          => $cds->unict_id,

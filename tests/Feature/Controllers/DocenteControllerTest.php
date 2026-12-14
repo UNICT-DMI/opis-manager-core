@@ -5,6 +5,7 @@ namespace Tests\Feature\Controllers;
 use Tests\TestCase;
 use App\Models\CorsoDiStudi;
 use App\Models\Insegnamento;
+use App\Models\SchedeOpis;
 use Illuminate\Support\Facades\Cache;
 use App\Http\Controllers\DocenteController;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -89,6 +90,22 @@ class DocenteControllerTest extends TestCase
         $response->assertJsonPath('insegnamenti.0.cds.classe', $cds->classe);
         $response->assertJsonPath('insegnamenti.0.dipartimento.id', $cds->dipartimento->id);
         $response->assertJsonPath('insegnamenti.0.dipartimento.nome', $cds->dipartimento->nome);
+    }
+
+    /** @test */
+    public function returns_the_schede_opis_of_each_insegnamento(): void
+    {
+        $audio = Insegnamento::where('nome', 'AUDIO PROCESSING')->first();
+        factory(SchedeOpis::class)->create([
+            'anno_accademico'   => '2024/2025',
+            'id_insegnamento'   => $audio->id,
+        ]);
+
+        $response = $this->json('GET', 'api/v2/docenti/allegra-dario/insegnamenti');
+
+        $response->assertJsonPath('insegnamenti.0.schedeopis.id_insegnamento', $audio->id);
+        $this->assertCount(5, $response->json('insegnamenti.0.schedeopis.domande.0'));
+        $response->assertJsonPath('insegnamenti.1.schedeopis', null);
     }
 
     /** @test */

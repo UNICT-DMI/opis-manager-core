@@ -61,7 +61,7 @@ class DocenteController extends Controller
             abort(404);
 
         $insegnamenti = Insegnamento::whereIn('docente', array_keys($docente['varianti']))
-            ->with('corsoDiStudi.dipartimento')
+            ->with(['corsoDiStudi.dipartimento', 'schedeOpis'])
             ->orderBy('anno_accademico', 'desc')
             ->orderBy('nome')
             ->get();

@@ -84,6 +84,12 @@ Route::group(['prefix' => 'v2'], function() {
     Route::get('insegnamento/with-id/{insegnamento}/schedeopis', 'InsegnamentoController@schedeOpisWithID')
         ->name('insegnamento.schedeopis.withid'); 
 
+    Route::get('docenti', 'DocenteController@index')
+        ->name('docenti.index');
+
+    Route::get('docenti/{id}/insegnamenti', 'DocenteController@insegnamenti')
+        ->name('docenti.insegnamenti');
+
     Route::get('domande', 'DomandaController@index')
         ->name('domande.index');
         

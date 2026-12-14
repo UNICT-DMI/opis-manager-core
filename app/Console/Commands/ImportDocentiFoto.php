@@ -17,7 +17,9 @@ class ImportDocentiFoto extends Command
      *
      * @var string
      */
-    protected $signature = 'docenti:foto {--sito=* : Limita l\'importazione a questi siti (es. web.dmi.unict.it)}';
+    protected $signature = 'docenti:foto
+        {--sito=* : Limita l\'importazione a questi siti (es. web.dmi.unict.it)}
+        {--solo-mancanti : Salta i docenti che hanno già una foto}';
 
     /**
      * The console command description.
@@ -38,7 +40,9 @@ class ImportDocentiFoto extends Command
             return explode('-', $id);
         }, array_combine(array_keys($docenti), array_keys($docenti)));
         $soloSiti = $this->option('sito');
-        $visti = [];
+        $visti = $this->option('solo-mancanti')
+            ? array_fill_keys(DocenteFoto::pluck('docente')->all(), true)
+            : [];
 
         foreach (config('docenti.foto.siti') as $sito) {
             $host = parse_url($sito['base'], PHP_URL_HOST);

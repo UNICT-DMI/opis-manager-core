@@ -158,6 +158,28 @@ class ImportDocentiFotoTest extends TestCase
     }
 
     /** @test */
+    public function can_skip_teachers_that_already_have_a_photo(): void
+    {
+        DocenteFoto::create([
+            'docente'       => 'allegra-dario',
+            'nome'          => 'ALLEGRA Dario',
+            'foto_url'      => 'https://web.dmi.unict.it/foto_docenti/115.png',
+            'profilo_url'   => 'https://web.dmi.unict.it/docenti/dario.allegra',
+            'sito'          => 'web.dmi.unict.it',
+        ]);
+        Http::fake([
+            'web.dmi.unict.it/it/docenti'   => Http::response(self::elenco(['dario.allegra' => 'ALLEGRA Dario'])),
+            'www.dieei.unict.it/*'          => Http::response('', 404),
+        ]);
+
+        $this->artisan('docenti:foto', ['--solo-mancanti' => true])->assertExitCode(0);
+
+        Http::assertNotSent(function ($request) {
+            return $request->url() === 'https://web.dmi.unict.it/docenti/dario.allegra';
+        });
+    }
+
+    /** @test */
     public function drops_a_photo_removed_from_the_profile(): void
     {
         DocenteFoto::create([

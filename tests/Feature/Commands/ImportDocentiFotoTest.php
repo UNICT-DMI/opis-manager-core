@@ -122,6 +122,27 @@ class ImportDocentiFotoTest extends TestCase
     }
 
     /** @test */
+    public function a_longer_name_never_takes_the_photo_of_a_teacher_listed_exactly(): void
+    {
+        Http::fake([
+            'web.dmi.unict.it/it/docenti'                   => Http::response(self::elenco([
+                'mario.luca.rossi'  => 'Rossi Mario Luca',
+                'andrea.cavallaro'  => 'Cavallaro Andrea Sebastiano',
+                'andrea.g.cavallaro' => 'Cavallaro Andrea Giovanni',
+            ])),
+            'web.dmi.unict.it/docenti/*'                    => Http::response(self::profilo('/foto_docenti/altro.jpg')),
+            'www.dieei.unict.it/it/docenti'                 => Http::response(self::elenco(['mario.rossi' => 'Rossi Mario'])),
+            'www.dieei.unict.it/docenti/mario.rossi'        => Http::response(self::profilo('/foto_docenti/7.jpg')),
+        ]);
+
+        $this->artisan('docenti:foto')->assertExitCode(0);
+
+        $this->assertEquals('https://www.dieei.unict.it/foto_docenti/7.jpg', DocenteFoto::find('mario-rossi')->foto_url);
+        // two listed people fold into CAVALLARO ANDREA: neither is taken
+        $this->assertNull(DocenteFoto::find('andrea-cavallaro'));
+    }
+
+    /** @test */
     public function looks_on_the_next_site_when_the_first_has_no_photo(): void
     {
         Http::fake([

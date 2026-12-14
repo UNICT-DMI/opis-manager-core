@@ -44,25 +44,25 @@ class ImportDocentiFoto extends Command
             ? array_fill_keys(DocenteFoto::pluck('docente')->all(), true)
             : [];
 
+        $siti = [];
         foreach (config('docenti.foto.siti') as $sito) {
             $host = parse_url($sito['base'], PHP_URL_HOST);
-            if ($soloSiti && !in_array($host, $soloSiti, true))
-                continue;
+            if (!$soloSiti || in_array($host, $soloSiti, true))
+                $siti[$host] = $this->profili($sito);
+        }
 
-            $profili = $this->profili($sito);
+        $ids = $this->risolviNomi($siti, $docenti, $parole);
+
+        foreach ($siti as $host => $profili) {
             $trovate = 0;
             $conosciuti = 0;
 
             foreach ($profili as $url => $nome) {
-                $key = DocenteName::key($nome);
-                $id = $key === null ? null : DocenteName::slug($key);
-
-                if ($id !== null && !isset($docenti[$id]))
-                    $id = self::unicoCompatibile(explode('-', $id), $parole);
+                $id = $ids[$nome];
 
                 // only teachers in the OPIS data are worth a request, and none once a photo
                 // is found: many are listed by more than one department
-                if ($id === null || !isset($docenti[$id]) || isset($visti[$id]))
+                if ($id === null || isset($visti[$id]))
                     continue;
 
                 $conosciuti++;
@@ -98,6 +98,51 @@ class ImportDocentiFoto extends Command
         }
 
         return 0;
+    }
+
+    /**
+     * Docente di ogni nome elencato nei siti, o null se non è nei dati OPIS.
+     *
+     * Un nome con parole in più o in meno (secondi nomi) vale solo se nessun sito
+     * elenca quel docente con il nome esatto e nessun altro nome elencato porta allo
+     * stesso docente: altrimenti potrebbe essere un'altra persona.
+     *
+     * @param  array $siti     host => [url => nome]
+     * @param  array $docenti
+     * @param  array $parole   id => parole del nome di ogni docente
+     * @return array nome => id|null
+     */
+    private function risolviNomi(array $siti, array $docenti, array $parole): array
+    {
+        $esatti = [];
+        $parziali = [];
+        $elencati = [];
+
+        foreach ($siti as $profili) {
+            foreach ($profili as $nome) {
+                $key = DocenteName::key($nome);
+                $id = $key === null ? null : DocenteName::slug($key);
+
+                if ($id === null)
+                    $esatti[$nome] = null;
+                elseif (isset($docenti[$id]))
+                    $esatti[$nome] = $id;
+                else {
+                    $parziali[$nome] = self::unicoCompatibile(explode('-', $id), $parole);
+                    // the same person may be written differently on two sites
+                    $elencati[$parziali[$nome]][$id] = true;
+                }
+            }
+        }
+
+        $reclamati = array_count_values(array_filter($esatti));
+
+        foreach ($parziali as $nome => $id) {
+            if ($id !== null && (isset($reclamati[$id]) || count($elencati[$id]) > 1))
+                $parziali[$nome] = null;
+        }
+
+        return $esatti + $parziali;
     }
 
     /**

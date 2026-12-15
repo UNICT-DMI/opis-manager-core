@@ -22,12 +22,12 @@ class ImportDocentiFoto extends Command
     private const OMONIMI = '';
 
     /**
-     * Se tutte le pagine dei corsi di studio sono state lette: altrimenti un omonimo
-     * può passare inosservato.
+     * Se finora sono state lette tutte le pagine richieste, di tutti i siti: altrimenti
+     * un omonimo può passare inosservato.
      *
      * @var bool
      */
-    private $corsiCompleti;
+    private $completo;
 
     /**
      * The name and signature of the console command.
@@ -61,6 +61,7 @@ class ImportDocentiFoto extends Command
             ? array_fill_keys(DocenteFoto::pluck('docente')->all(), true)
             : [];
 
+        $this->completo = !$soloSiti;
         $siti = [];
         $basi = [];
         foreach (config('docenti.foto.siti') as $sito) {
@@ -72,7 +73,6 @@ class ImportDocentiFoto extends Command
         }
 
         $ids = $this->risolviNomi($siti, $docenti, $parole);
-        $this->corsiCompleti = !$soloSiti;
         $docentiCorsi = $this->profiliDaiCorsi($basi);
         $cercati = [];
         $incerte = [];
@@ -148,10 +148,8 @@ class ImportDocentiFoto extends Command
 
                 $xpath = $this->pagina($url);
 
-                if ($xpath === null) {
-                    $this->corsiCompleti = false;
+                if ($xpath === null)
                     continue;
-                }
 
                 if ($this->salvaFoto($id, $nome, $this->foto($xpath, $url), $url, $host, true)) {
                     $visti[$id] = true;
@@ -161,8 +159,8 @@ class ImportDocentiFoto extends Command
 
             if (!isset($visti[$id]) && isset($incerte[$id])) {
                 [$nome, $foto, $url, $host] = $incerte[$id];
-                $this->salvaFoto($id, $nome, $foto, $url, $host, false);
-                $trovate++;
+                if ($this->salvaFoto($id, $nome, $foto, $url, $host, false))
+                    $trovate++;
             }
         }
 
@@ -180,7 +178,7 @@ class ImportDocentiFoto extends Command
      * @param  string $url   indirizzo del profilo
      * @param  string $host
      * @param  bool   $verificato  se il profilo è sicuramente del docente, e non solo per il nome
-     * @return bool   true se il profilo ha una foto
+     * @return bool   true se la foto del profilo è quella salvata
      */
     private function salvaFoto(string $id, string $nome, ?string $foto, string $url, string $host, bool $verificato): bool
     {
@@ -189,10 +187,10 @@ class ImportDocentiFoto extends Command
             return false;
         }
 
-        // without all the courses the stored photo may be surer than this one
-        if (!$verificato && !$this->corsiCompleti
+        // with some pages missing the stored photo may be surer than this one
+        if (!$verificato && !$this->completo
             && DocenteFoto::where('docente', $id)->where('profilo_url', '!=', $url)->exists())
-            return true;
+            return false;
 
         DocenteFoto::updateOrCreate(['docente' => $id], [
             'nome'          => $nome,
@@ -257,10 +255,8 @@ class ImportDocentiFoto extends Command
         foreach ($basi as $host => $base) {
             foreach ($this->corsi($base) as $corso) {
                 $xpath = $this->pagina("$base/corsi/$corso/docenti");
-                if ($xpath === null) {
-                    $this->corsiCompleti = false;
+                if ($xpath === null)
                     continue;
-                }
 
                 foreach ($xpath->query(config('docenti.foto.elenco_corso')) as $link) {
                     $nome = trim(preg_replace('/\s+/u', ' ', $link->textContent));
@@ -303,10 +299,8 @@ class ImportDocentiFoto extends Command
         $xpath = $this->pagina("$base/");
         $corsi = [];
 
-        if ($xpath === null) {
-            $this->corsiCompleti = false;
+        if ($xpath === null)
             return $corsi;
-        }
 
         foreach ($xpath->query("//a[contains(@href, 'corsi/')]") as $link) {
             $url = $this->assoluto($base, $link->getAttribute('href'));
@@ -459,11 +453,13 @@ class ImportDocentiFoto extends Command
                 ->get($url);
         } catch (\Exception $e) {
             $this->warn("$url: {$e->getMessage()}");
+            $this->completo = false;
             return null;
         }
 
         if (!$response->successful()) {
             $this->warn("$url: HTTP {$response->status()}");
+            $this->completo = false;
             return null;
         }
 

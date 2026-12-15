@@ -423,6 +423,61 @@ class ImportDocentiFotoTest extends TestCase
     }
 
     /** @test */
+    public function a_longer_name_does_not_replace_a_stored_photo_when_a_staff_list_fails(): void
+    {
+        $this->fotoSalvata('mario-rossi', 'https://www.dieei.unict.it/docenti/mario.rossi');
+        Http::fake([
+            'web.dmi.unict.it/it/docenti'               => Http::response(self::elenco(['mario.luca.rossi' => 'Rossi Mario Luca'])),
+            'web.dmi.unict.it/docenti/mario.luca.rossi' => Http::response(self::profilo('/foto_docenti/altro.jpg')),
+            'web.dmi.unict.it/'                         => Http::response(''),
+            'www.dieei.unict.it/'                       => Http::response(''),
+            'www.dieei.unict.it/it/docenti'             => Http::response('', 503),
+            '*'                                         => Http::response('', 404),
+        ]);
+
+        $this->artisan('docenti:foto')->assertExitCode(0);
+
+        $this->assertEquals('https://web.dmi.unict.it/foto_docenti/salvata.jpg', DocenteFoto::find('mario-rossi')->foto_url);
+    }
+
+    /** @test */
+    public function a_name_alone_does_not_replace_a_stored_photo_when_its_profile_fails(): void
+    {
+        $this->fotoSalvata('mario-rossi', 'https://web.dmi.unict.it/docenti/mario.rossi');
+        Http::fake([
+            'web.dmi.unict.it/it/docenti'           => Http::response(self::elenco(['mario.rossi' => 'Rossi Mario'])),
+            'web.dmi.unict.it/docenti/mario.rossi'  => Http::response('', 503),
+            'web.dmi.unict.it/'                     => Http::response(''),
+            'www.dieei.unict.it/'                   => Http::response(''),
+            'www.dieei.unict.it/it/docenti'         => Http::response(self::elenco(['m.rossi' => 'Rossi Mario'])),
+            'www.dieei.unict.it/docenti/m.rossi'    => Http::response(self::profilo('/foto_docenti/altro.jpg')),
+            '*'                                     => Http::response('', 404),
+        ]);
+
+        $this->artisan('docenti:foto')->assertExitCode(0);
+
+        $this->assertEquals('https://web.dmi.unict.it/foto_docenti/salvata.jpg', DocenteFoto::find('mario-rossi')->foto_url);
+    }
+
+    /** @test */
+    public function a_kept_photo_is_still_checked_on_its_own_site(): void
+    {
+        $this->fotoSalvata('mario-rossi', 'https://www.dieei.unict.it/docenti/m.rossi');
+        Http::fake([
+            'web.dmi.unict.it/'                     => Http::response('', 503),
+            'web.dmi.unict.it/it/docenti'           => Http::response(self::elenco(['mario.rossi' => 'Rossi Mario'])),
+            'web.dmi.unict.it/docenti/mario.rossi'  => Http::response(self::profilo('/foto_docenti/altro.jpg')),
+            'www.dieei.unict.it/it/docenti'         => Http::response(self::elenco(['m.rossi' => 'Rossi Mario'])),
+            'www.dieei.unict.it/docenti/m.rossi'    => Http::response(self::profilo('/foto_docenti/nuova.jpg')),
+            '*'                                     => Http::response('', 404),
+        ]);
+
+        $this->artisan('docenti:foto')->assertExitCode(0);
+
+        $this->assertEquals('https://www.dieei.unict.it/foto_docenti/nuova.jpg', DocenteFoto::find('mario-rossi')->foto_url);
+    }
+
+    /** @test */
     public function drops_a_photo_found_by_course_once_the_staff_profile_has_none(): void
     {
         $this->fotoSalvata('mario-rossi', 'https://web.dmi.unict.it/docenti/uid.Yg==');

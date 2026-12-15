@@ -114,7 +114,7 @@ Teacher photos are links to the department websites, collected by a command that
 $ php artisan docenti:foto
 ```
 
-`--sito=web.dmi.unict.it` limits a run to one site (a photo found on another site is then kept, unless this one is surely of the same person), and `--solo-mancanti` skips the teachers that already have a photo.
+`--sito=web.dmi.unict.it` limits a run to one site (a photo found on another site is then kept, unless this one is matched by a course code; teachers with the same name on different sites are only told apart by a full run), and `--solo-mancanti` skips the teachers that already have a photo.
 
 ## Docker Compose
 

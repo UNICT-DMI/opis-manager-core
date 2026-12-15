@@ -17,6 +17,8 @@ RUN apt update && apt install -y \
     && docker-php-ext-install pdo_mysql  \
     && docker-php-ext-install mysqli \
     && docker-php-ext-install zip \
+    # without pcntl, artisan serve ignores PHP_CLI_SERVER_WORKERS
+    && docker-php-ext-install pcntl \
     && docker-php-source delete
 
 COPY . .

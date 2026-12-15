@@ -30,6 +30,27 @@ class ImportDocentiFoto extends Command
     private $completo;
 
     /**
+     * Docenti che hanno già una foto, da non cercare negli altri siti: id => true.
+     *
+     * @var array
+     */
+    private $visti;
+
+    /**
+     * Profili del personale che sono sicuramente del docente: host => [id => true].
+     *
+     * @var array
+     */
+    private $cercati;
+
+    /**
+     * Foto del personale in pagine che non dicono di chi sono: id => [nome, foto, url, host].
+     *
+     * @var array
+     */
+    private $incerte;
+
+    /**
      * The name and signature of the console command.
      *
      * @var string
@@ -57,11 +78,14 @@ class ImportDocentiFoto extends Command
             return explode('-', $id);
         }, array_combine(array_keys($docenti), array_keys($docenti)));
         $soloSiti = $this->option('sito');
-        $visti = $this->option('solo-mancanti')
+
+        $this->completo = !$soloSiti;
+        $this->cercati = [];
+        $this->incerte = [];
+        $this->visti = $this->option('solo-mancanti')
             ? array_fill_keys(DocenteFoto::pluck('docente')->all(), true)
             : [];
 
-        $this->completo = !$soloSiti;
         $siti = [];
         $basi = [];
         foreach (config('docenti.foto.siti') as $sito) {
@@ -74,103 +98,143 @@ class ImportDocentiFoto extends Command
 
         $ids = $this->risolviNomi($siti, $docenti, $parole);
         $docentiCorsi = $this->profiliDaiCorsi($basi);
-        $cercati = [];
-        $incerte = [];
 
-        foreach ($siti as $host => $profili) {
-            $trovate = 0;
-            $conosciuti = 0;
+        foreach ($siti as $host => $profili)
+            $this->importaPersonale($host, $profili, $ids, $docentiCorsi);
 
-            foreach ($profili as $url => $nome) {
-                $id = $ids[$nome];
-
-                // only teachers in the OPIS data are worth a request, and none once a photo
-                // is found: many are listed by more than one department
-                if ($id === null || isset($visti[$id]))
-                    continue;
-
-                $conosciuti++;
-                $persona = $docentiCorsi[$id]['persona'] ?? null;
-
-                // two people with this name teach the courses: the list does not say which one this is
-                if ($persona === self::OMONIMI)
-                    continue;
-
-                $xpath = $this->pagina($url);
-
-                // a failed request says nothing about the photo: keep what is stored
-                if ($xpath === null)
-                    continue;
-
-                $codice = $this->persona($xpath);
-                $verificato = $persona !== null && $codice === $persona;
-                $foto = $verificato || $persona === null || $codice === null ? $this->foto($xpath, $url) : null;
-
-                if ($verificato)
-                    $cercati[$host][$id] = true;
-
-                // the page does not say whose it is: the profile found through the courses comes first
-                if ($persona !== null && $codice === null && $foto !== null) {
-                    $incerte += [$id => [$nome, $foto, $url, $host]];
-                    continue;
-                }
-
-                // a teacher without a photo here may still have one on another site
-                if ($this->salvaFoto($id, $nome, $foto, $url, $host, $verificato)) {
-                    $visti[$id] = true;
-                    $trovate++;
-                }
-            }
-
-            $this->info(sprintf(
-                '%s: %d profili, %d docenti presenti nei dati OPIS, %d con foto',
-                $host, count($profili), $conosciuti, $trovate
-            ));
-        }
-
-        $trovate = 0;
-
-        foreach ($docentiCorsi as $id => $docente) {
-            if ($docente['persona'] === self::OMONIMI) {
-                DocenteFoto::where('docente', $id)->delete();
-                continue;
-            }
-
-            foreach ($docente['profili'] as $host => [$url, $nome]) {
-                if (isset($visti[$id]))
-                    continue;
-
-                // the staff list of this site already led to the same profile, without a photo
-                if (isset($cercati[$host][$id])) {
-                    $this->salvaFoto($id, $nome, null, $url, $host, true);
-                    continue;
-                }
-
-                $xpath = $this->pagina($url);
-
-                if ($xpath === null)
-                    continue;
-
-                if ($this->salvaFoto($id, $nome, $this->foto($xpath, $url), $url, $host, true)) {
-                    $visti[$id] = true;
-                    $trovate++;
-                }
-            }
-
-            if (!isset($visti[$id]) && isset($incerte[$id])) {
-                [$nome, $foto, $url, $host] = $incerte[$id];
-                if ($this->salvaFoto($id, $nome, $foto, $url, $host, false))
-                    $trovate++;
-            }
-        }
-
-        $this->info(sprintf('corsi di studio: %d docenti presenti nei dati OPIS, %d altri con foto', count($docentiCorsi), $trovate));
+        $this->importaCorsi($docentiCorsi);
 
         return 0;
     }
 
     /**
+     * Importa le foto dei docenti nell'elenco del personale di un sito.
+     *
+     * @param  string $host
+     * @param  array  $profili       url => nome
+     * @param  array  $ids           nome => id|null
+     * @param  array  $docentiCorsi  vedi profiliDaiCorsi()
+     * @return void
+     */
+    private function importaPersonale(string $host, array $profili, array $ids, array $docentiCorsi): void
+    {
+        $trovate = 0;
+        $conosciuti = 0;
+
+        foreach ($profili as $url => $nome) {
+            $id = $ids[$nome];
+
+            // only teachers in the OPIS data are worth a request, and none once a photo
+            // is found: many are listed by more than one department
+            if ($id === null || isset($this->visti[$id]))
+                continue;
+
+            $conosciuti++;
+            $persona = $docentiCorsi[$id]['persona'] ?? null;
+
+            // two people with this name teach the courses: the list does not say which one this is
+            if ($persona === self::OMONIMI)
+                continue;
+
+            if ($this->importaProfilo($id, $nome, $url, $host, $persona))
+                $trovate++;
+        }
+
+        $this->info(sprintf(
+            '%s: %d profili, %d docenti presenti nei dati OPIS, %d con foto',
+            $host, count($profili), $conosciuti, $trovate
+        ));
+    }
+
+    /**
+     * Importa la foto di un profilo dell'elenco del personale.
+     *
+     * @param  string $id
+     * @param  string $nome
+     * @param  string $url   indirizzo del profilo
+     * @param  string $host
+     * @param  string|null $persona  codice della persona trovato nei corsi di studio
+     * @return bool   true se la foto del profilo è quella salvata
+     */
+    private function importaProfilo(string $id, string $nome, string $url, string $host, ?string $persona): bool
+    {
+        $xpath = $this->pagina($url);
+
+        // a failed request says nothing about the photo: keep what is stored
+        if ($xpath === null)
+            return false;
+
+        $codice = $this->persona($xpath);
+        $verificato = $persona !== null && $codice === $persona;
+        $foto = $verificato || $persona === null || $codice === null ? $this->foto($xpath, $url) : null;
+
+        if ($verificato)
+            $this->cercati[$host][$id] = true;
+
+        // the page does not say whose it is: the profile found through the courses comes first
+        if ($persona !== null && $codice === null && $foto !== null) {
+            $this->incerte += [$id => [$nome, $foto, $url, $host]];
+            return false;
+        }
+
+        return $this->salvaFoto($id, $nome, $foto, $url, $host, $verificato);
+    }
+
+    /**
+     * Importa le foto dei docenti trovati nei corsi di studio e non ancora in quelle
+     * del personale, ed elimina quelle degli omonimi.
+     *
+     * @param  array $docentiCorsi  vedi profiliDaiCorsi()
+     * @return void
+     */
+    private function importaCorsi(array $docentiCorsi): void
+    {
+        $trovate = 0;
+
+        foreach ($docentiCorsi as $id => $docente) {
+            if ($docente['persona'] === self::OMONIMI)
+                DocenteFoto::where('docente', $id)->delete();
+            elseif (!isset($this->visti[$id]) && $this->importaDocente($id, $docente['profili']))
+                $trovate++;
+        }
+
+        $this->info(sprintf('corsi di studio: %d docenti presenti nei dati OPIS, %d altri con foto', count($docentiCorsi), $trovate));
+    }
+
+    /**
+     * Importa la foto di un docente dai profili trovati nei corsi di studio o, se non
+     * ne hanno, dal profilo del personale che non dice di chi è.
+     *
+     * @param  string $id
+     * @param  array  $profili  host => [url, nome]
+     * @return bool   true se la foto di un profilo è quella salvata
+     */
+    private function importaDocente(string $id, array $profili): bool
+    {
+        foreach ($profili as $host => [$url, $nome]) {
+            // the staff list of this site already led to the same profile, without a photo
+            if (isset($this->cercati[$host][$id])) {
+                $this->salvaFoto($id, $nome, null, $url, $host, true);
+                continue;
+            }
+
+            $xpath = $this->pagina($url);
+
+            if ($xpath !== null && $this->salvaFoto($id, $nome, $this->foto($xpath, $url), $url, $host, true))
+                return true;
+        }
+
+        if (!isset($this->incerte[$id]))
+            return false;
+
+        [$nome, $foto, $url, $host] = $this->incerte[$id];
+
+        return $this->salvaFoto($id, $nome, $foto, $url, $host, false);
+    }
+
+    /**
      * Salva la foto del profilo, o elimina quella salvata se il profilo non ne ha più una.
+     * Un docente senza foto qui può averne una in un altro sito, quindi non è tra i visti.
      *
      * @param  string $id
      * @param  string $nome
@@ -198,6 +262,7 @@ class ImportDocentiFoto extends Command
             'profilo_url'   => $url,
             'sito'          => $host,
         ]);
+        $this->visti[$id] = true;
 
         return true;
     }

@@ -108,13 +108,13 @@ $ php artisan config:cache
 $ php artisan route:cache
 ```
 
-Teacher photos are links to the department websites, collected by a command that reads each department's teacher list and profile pages (about one request per second, so a full run takes a while). Run it once after deploying, then it runs monthly through the Laravel scheduler, if `php artisan schedule:run` is set up in cron:
+Teacher photos are links to the department websites, collected by a command that reads each department's teacher list, the teacher list of each of its degree courses and the profile pages (about one request per second, so a full run takes a while). Run it once after deploying, then it runs monthly through the Laravel scheduler, if `php artisan schedule:run` is set up in cron:
 
 ```sh
 $ php artisan docenti:foto
 ```
 
-`--sito=web.dmi.unict.it` limits a run to one site, and `--solo-mancanti` skips the teachers that already have a photo.
+`--sito=web.dmi.unict.it` limits a run to one site (a photo found on another site is then kept, unless this one is matched by a course code; teachers with the same name on different sites are only told apart by a full run), and `--solo-mancanti` skips the teachers that already have a photo.
 
 ## Docker Compose
 

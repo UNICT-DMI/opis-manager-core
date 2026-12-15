@@ -62,16 +62,28 @@ return [
     | Siti dei dipartimenti da cui il comando docenti:foto prende gli indirizzi
     | delle foto. Usano tutti lo stesso tema Drupal: l'elenco in table#persone
     | rimanda ai profili, e il profilo mostra la foto in div.avatar (assente se
-    | il docente non ne ha una). www.medicina e www.architettura sono esclusi
+    | il docente non ne ha una). www.lex ha un tema più vecchio, con l'elenco in
+    | table#docenti e la foto in div#foto, che senza foto mostra un'immagine
+    | vuota fuori da /foto_docenti/. www.medicina e www.architettura sono esclusi
     | perché elencano solo docenti già presenti negli altri siti.
+    |
+    | Gli elenchi del personale non sono completi: i docenti mancanti si cercano
+    | nelle pagine corsi/<corso>/docenti dei corsi di studio di ogni sito.
+    |
+    | www.lex non invia il certificato intermedio, quindi la verifica fallisce
+    | con le sole autorità di sistema: "certificati" lo fornisce per quell'host.
     |
     */
 
     'foto' => [
         'user_agent' => 'OPIS-Manager teacher photo indexer (https://github.com/UNICT-DMI/opis-manager-core)',
         'pausa_ms' => 1000,
-        'elenco' => "//table[@id='persone']//td/a[@href]",
-        'foto' => "//div[contains(concat(' ', normalize-space(@class), ' '), ' avatar ')]//img",
+        'elenco' => "//table[@id='persone' or @id='docenti']//td/a[@href]",
+        'elenco_corso' => "//td/a[contains(@href, '/docenti/')]",
+        'foto' => "//div[contains(concat(' ', normalize-space(@class), ' '), ' avatar ')]//img | //div[@id='foto']//img[contains(@src, '/foto_docenti/')]",
+        'certificati' => [
+            'www.lex.unict.it' => resource_path('certs/geant-tls-rsa-1.pem'),
+        ],
         'siti' => [
             ['base' => 'https://web.dmi.unict.it', 'elenchi' => ['/it/docenti']],
             ['base' => 'https://www.biometec.unict.it', 'elenchi' => ['/it/docenti']],
@@ -88,7 +100,7 @@ return [
             ['base' => 'https://www.dsf.unict.it', 'elenchi' => ['/it/docenti']],
             ['base' => 'https://www.dsps.unict.it', 'elenchi' => ['/it/docenti']],
             ['base' => 'https://www.gfingrassia.unict.it', 'elenchi' => ['/it/docenti']],
-            ['base' => 'https://www.lex.unict.it', 'elenchi' => ['/it/docenti']],
+            ['base' => 'https://www.lex.unict.it', 'elenchi' => ['/it/persone/rubrica-docenti-e-ricercatori']],
             ['base' => 'https://www.medclin.unict.it', 'elenchi' => ['/it/content/docenti']],
         ],
     ],

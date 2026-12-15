@@ -21,7 +21,7 @@ class CreateDomandaTable extends Migration
         Schema::create('domanda', function (Blueprint $table) {
             
             $table->smallInteger('id', 4);   
-            $table->float('peso_standard', 6, 2); 
+            $table->double('peso_standard'); 
             $table->string('gruppo')->nullable()->default(null); 
             $table->timestamps(); 
         });

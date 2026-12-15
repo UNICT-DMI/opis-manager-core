@@ -17,7 +17,7 @@ These instructions will get you a copy of the project up and running on your loc
 
 ### Prerequisites
 
-Install PHP 7.3+, composer and some php extensions: php-xml, php-mbstring, php-mysql, php-sqlite3.
+Install PHP 8.3+, composer and some php extensions: php-xml, php-mbstring, php-mysql, php-sqlite3.
 
 ### Installation 
 
@@ -130,7 +130,7 @@ You can check if the application is running on http://127.0.0.1:8080/ but keep i
 
 ### Built with
 
-* Laravel 8 - the web framework used 
+* Laravel 13 - the web framework used 
 * Composer - Dependency management  
 
 

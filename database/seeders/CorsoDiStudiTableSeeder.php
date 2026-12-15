@@ -28,6 +28,6 @@ class CorsoDiStudiTableSeeder extends Seeder
          */
 
         for ($i = 0; $i < 50; $i++) 
-            factory(CorsoDiStudi::class, 1)->create();
+            CorsoDiStudi::factory(1)->create();
     }
 }

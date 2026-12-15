@@ -29,7 +29,7 @@ class InsegnamentoCanaliSeeder extends Seeder
          * Tuttavia, questa scelta non influirà in alcun modo i risultati dei
          * test effettuati. 
          */
-        $cds = factory(CorsoDiStudi::class)->create(); 
+        $cds = CorsoDiStudi::factory()->create(); 
 
         /**
          * Raccogliamo le informazioni comuni del corso, in modo da poter

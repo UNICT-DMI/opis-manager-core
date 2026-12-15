@@ -32,7 +32,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->seed(\CorsoDiStudiTableSeeder::class);
 
         foreach (['ALLEGRA DARIO', 'ZAPPALA\' GIUSEPPE', 'ROSSI MARIO', 'CAVALLARO ANDREA', 'GRECO ANTONIO LUCA', 'GRECO ANTONIO MARIA'] as $docente) {
-            factory(Insegnamento::class)->create([
+            Insegnamento::factory()->create([
                 'docente'   => $docente,
                 'id_cds'    => CorsoDiStudi::first()->id,
             ]);

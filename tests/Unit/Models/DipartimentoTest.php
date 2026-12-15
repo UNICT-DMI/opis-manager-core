@@ -16,8 +16,8 @@ class DipartimentoTest extends TestCase
     /** @test */
     public function can_get_corsi_di_studi(): void 
     {
-        $dipartimento = factory(Dipartimento::class)->create(); 
-        $corsoDiStudi = factory(CorsoDiStudi::class)->create(); 
+        $dipartimento = Dipartimento::factory()->create(); 
+        $corsoDiStudi = CorsoDiStudi::factory()->create(); 
         $corsoDiStudi->id_dipartimento = $dipartimento->id; 
         $corsoDiStudi->save(); 
 
@@ -27,7 +27,7 @@ class DipartimentoTest extends TestCase
     /** @test */
     public function corsi_di_studi_attribute_is_istance_of_collection(): void 
     {
-        $dipartimento = factory(Dipartimento::class)->create(); 
+        $dipartimento = Dipartimento::factory()->create(); 
 
         $this->assertTrue($dipartimento->corsiDiStudi instanceof Collection); 
     }
@@ -35,8 +35,8 @@ class DipartimentoTest extends TestCase
     /** @test */
     public function corsi_di_studi_elements_are_instance_of_corso_di_studi(): void 
     {
-        $dipartimento = factory(Dipartimento::class)->create(); 
-        $corsoDiStudi = factory(CorsoDiStudi::class)->create(); 
+        $dipartimento = Dipartimento::factory()->create(); 
+        $corsoDiStudi = CorsoDiStudi::factory()->create(); 
         $corsoDiStudi->id_dipartimento = $dipartimento->id; 
         $corsoDiStudi->save(); 
 
@@ -46,7 +46,7 @@ class DipartimentoTest extends TestCase
     /** @test */
     public function corsi_di_studi_function_is_istance_of_relation(): void 
     {
-        $dipartimento = factory(Dipartimento::class)->create(); 
+        $dipartimento = Dipartimento::factory()->create(); 
 
         $this->assertTrue($dipartimento->corsiDiStudi() instanceof HasMany); 
     }

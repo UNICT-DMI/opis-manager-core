@@ -167,7 +167,7 @@ class CorsoDiStudiControllerTest extends TestCase
         $this->seed(\CorsoDiStudiTableSeeder::class);
 
         $cds = CorsoDiStudi::first(); 
-        $user = factory(User::class)->create();
+        $user = User::factory()->create();
 
         $updates = [
             'pesi_domande' => $this->validSampleJson, 
@@ -206,7 +206,7 @@ class CorsoDiStudiControllerTest extends TestCase
         $this->seed(\CorsoDiStudiTableSeeder::class);
 
         $cds = CorsoDiStudi::first(); 
-        $user = factory(User::class)->create();
+        $user = User::factory()->create();
         $updates = ['pesi_domande' => $this->sumGreaterThanOneSampleJson];  
 
         $response = $this->actingAs($user)
@@ -228,7 +228,7 @@ class CorsoDiStudiControllerTest extends TestCase
         $this->seed(\CorsoDiStudiTableSeeder::class);
 
         $cds = CorsoDiStudi::first(); 
-        $user = factory(User::class)->create();
+        $user = User::factory()->create();
         $updates = ['pesi_domande' => $this->invalidJsonSchemaSampleJson];  
 
         $response = $this->actingAs($user)

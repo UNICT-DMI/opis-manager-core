@@ -14,7 +14,7 @@ class OpisModelFinderTest extends TestCase
     /** @test */
     public function can_find_dipartimento_with_finder(): void
     {
-        \factory(Dipartimento::class)->create(); 
+        Dipartimento::factory()->create(); 
         $conventional = Dipartimento::first(); 
     
         $withFinder = Dipartimento::opisFindOrFail(

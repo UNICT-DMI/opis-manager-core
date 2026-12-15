@@ -57,7 +57,7 @@ class InsegnamentoTest extends TestCase
         $this->seed(\InsegnamentoTableSeeder::class);
 
         $insegnamento = Insegnamento::first(); 
-        $schedeOpis = factory(SchedeOpis::class)->create(); 
+        $schedeOpis = SchedeOpis::factory()->create(); 
 
         $schedeOpis->id_insegnamento = $insegnamento->id; 
         $schedeOpis->save(); 

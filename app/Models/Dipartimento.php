@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use App\Traits\OpisModelFinder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 class Dipartimento extends Model
 {
-    use OpisModelFinder; 
+    use HasFactory, OpisModelFinder; 
 
     /**
      * Campi assegnati massivamente 

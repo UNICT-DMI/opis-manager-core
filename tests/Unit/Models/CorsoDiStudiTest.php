@@ -53,7 +53,7 @@ class CorsoDiStudiTest extends TestCase
         $this->seed(\CorsoDiStudiTableSeeder::class);
 
         $corsoDiStudi = CorsoDiStudi::first(); 
-        $insegnamento = factory(Insegnamento::class)->create(); 
+        $insegnamento = Insegnamento::factory()->create(); 
 
         $insegnamento->id_cds = $corsoDiStudi->id; 
         $insegnamento->save(); 

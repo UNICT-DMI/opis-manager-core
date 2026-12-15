@@ -27,6 +27,6 @@ class DipartimentoTableSeeder extends Seeder
          */
 
         for ($i = 0; $i < 10; $i++) 
-            factory(Dipartimento::class, 1)->create(); 
+            Dipartimento::factory(1)->create(); 
     }
 }

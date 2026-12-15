@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 class Insegnamento extends Model
 {
+    use HasFactory;
+
     /**
      * Campi assegnati massivamente 
      * 

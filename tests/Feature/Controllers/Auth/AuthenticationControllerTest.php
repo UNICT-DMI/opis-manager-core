@@ -32,7 +32,7 @@ class AuthenticationControllerTest extends TestCase
     /** @test */
     public function user_cannot_signup_with_already_taken_email(): void
     {
-        $user = factory(User::class)->create(); 
+        $user = User::factory()->create(); 
 
         $response = $this->json('POST', 'api/auth/signup', [
             'nome' => 'Mario', 
@@ -77,7 +77,7 @@ class AuthenticationControllerTest extends TestCase
     /** @test */
     public function user_can_retrieve_jwt_with_credentials(): void
     {
-        $user = factory(User::class)->create(); 
+        $user = User::factory()->create(); 
 
         $response = $this->call('POST', '/api/auth/login', [
             'email'     => $user->email, 
@@ -91,7 +91,7 @@ class AuthenticationControllerTest extends TestCase
     /** @test */
     public function user_cannot_retrieve_jwt_with_invalid_credentials(): void
     {
-        $user = factory(User::class)->create(); 
+        $user = User::factory()->create(); 
 
         $response = $this->call('POST', '/api/auth/login', [
             'email'     => $user->email, 
@@ -104,7 +104,7 @@ class AuthenticationControllerTest extends TestCase
     /** @test */
     public function user_can_refresh_token(): void
     {
-        $user = factory(User::class)->create(); 
+        $user = User::factory()->create(); 
 
         $token = auth()->login($user);
 
@@ -117,7 +117,7 @@ class AuthenticationControllerTest extends TestCase
     /** @test */
     public function token_is_invalidated_after_refresh(): void
     {
-        $user = factory(User::class)->create(); 
+        $user = User::factory()->create(); 
 
         $token = auth()->login($user); 
         
@@ -129,7 +129,7 @@ class AuthenticationControllerTest extends TestCase
     /** @test */
     public function user_can_logout(): void
     {
-        $user = factory(User::class)->create(); 
+        $user = User::factory()->create(); 
 
         $token = auth()->login($user); 
 
@@ -141,7 +141,7 @@ class AuthenticationControllerTest extends TestCase
     /** @test */
     public function token_is_invalidated_after_logout(): void
     {
-        $user = factory(User::class)->create(); 
+        $user = User::factory()->create(); 
 
         $token = auth()->login($user); 
 
@@ -153,7 +153,7 @@ class AuthenticationControllerTest extends TestCase
     /** @test */
     public function authenticated_user_can_retrieve_its_informations(): void
     {
-        $user = factory(User::class)->create();
+        $user = User::factory()->create();
 
         $token = auth()->login($user); 
 

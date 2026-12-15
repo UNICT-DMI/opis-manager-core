@@ -35,7 +35,7 @@ class DocenteControllerTest extends TestCase
         ];
 
         foreach ($insegnamenti as [$nome, $anno, $docente]) {
-            factory(Insegnamento::class)->create([
+            Insegnamento::factory()->create([
                 'nome'              => $nome,
                 'anno_accademico'   => $anno,
                 'docente'           => $docente,
@@ -97,7 +97,7 @@ class DocenteControllerTest extends TestCase
     public function returns_the_schede_opis_of_each_insegnamento(): void
     {
         $audio = Insegnamento::where('nome', 'AUDIO PROCESSING')->first();
-        factory(SchedeOpis::class)->create([
+        SchedeOpis::factory()->create([
             'anno_accademico'   => '2024/2025',
             'id_insegnamento'   => $audio->id,
         ]);

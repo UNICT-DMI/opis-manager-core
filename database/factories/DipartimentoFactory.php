@@ -1,16 +1,23 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
+namespace Database\Factories;
 
-use App\Model;
 use App\Models\Dipartimento;
-use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-$factory->define(Dipartimento::class, function (Faker $faker) {     
+class DipartimentoFactory extends Factory
+{
+    /**
+     * @var string
+     */
+    protected $model = Dipartimento::class;
 
-    return [
-        'unict_id'          => Dipartimento::max('unict_id') + 1, 
-        'nome'              => 'Dipartimento ' . $faker->word, 
-        'anno_accademico'   => '2017/2018'
-    ];
-});
+    public function definition(): array
+    {
+        return [
+            'unict_id'          => Dipartimento::max('unict_id') + 1,
+            'nome'              => 'Dipartimento ' . $this->faker->word,
+            'anno_accademico'   => '2017/2018'
+        ];
+    }
+}

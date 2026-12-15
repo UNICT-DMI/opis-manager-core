@@ -1,32 +1,39 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
+namespace Database\Factories;
 
-use App\Model;
 use App\Models\CorsoDiStudi;
 use App\Models\Insegnamento;
-use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-$factory->define(Insegnamento::class, function (Faker $faker) {
+class InsegnamentoFactory extends Factory
+{
+    /**
+     * @var string
+     */
+    protected $model = Insegnamento::class;
 
-    $maxCorsoDiStudiProgressive = CorsoDiStudi::max('id');
-    $idModulo = array($faker->numberBetween(2000, 10000), 0)[rand() % 2]; 
-    $nomeModulo = $idModulo != null ? 'laboratorio' : null;  
+    public function definition(): array
+    {
+        $maxCorsoDiStudiProgressive = CorsoDiStudi::max('id');
+        $idModulo = array($this->faker->numberBetween(2000, 10000), 0)[rand() % 2];
+        $nomeModulo = $idModulo != null ? 'laboratorio' : null;
 
-    return [
-        'codice_gomp'       => 1 + Insegnamento::max('codice_gomp'),
-        'nome'              => $faker->word,
-        'anno_accademico'   => '2017/2018',
-        'ssd'               => null,
-        'anno'              => array(1, 2, 3)[rand() % 3],
-        'semestre'          => array('I', 'II')[rand() % 2],
-        'cfu'               => array(3, 6, 9, 12)[rand() % 4],
-        'docente'           => $faker->lastName . ' ' . $faker->firstName,
-        'canale'            => array('AL', 'MZ', 'no')[rand() % 3],
-        'id_modulo'         => $idModulo,
-        'nome_modulo'       => $nomeModulo, 
-        'tipo'              => null,
-        'assegn'            => null,
-        'id_cds'            => 1 + (rand() % $maxCorsoDiStudiProgressive),
-    ];
-});
+        return [
+            'codice_gomp'       => 1 + Insegnamento::max('codice_gomp'),
+            'nome'              => $this->faker->word,
+            'anno_accademico'   => '2017/2018',
+            'ssd'               => null,
+            'anno'              => array(1, 2, 3)[rand() % 3],
+            'semestre'          => array('I', 'II')[rand() % 2],
+            'cfu'               => array(3, 6, 9, 12)[rand() % 4],
+            'docente'           => $this->faker->lastName . ' ' . $this->faker->firstName,
+            'canale'            => array('AL', 'MZ', 'no')[rand() % 3],
+            'id_modulo'         => $idModulo,
+            'nome_modulo'       => $nomeModulo,
+            'tipo'              => null,
+            'assegn'            => null,
+            'id_cds'            => 1 + (rand() % $maxCorsoDiStudiProgressive),
+        ];
+    }
+}

@@ -27,6 +27,6 @@ class InsegnamentoTableSeeder extends Seeder
          */
 
         for ($i = 0; $i < 250; $i++) 
-            factory(Insegnamento::class, 1)->create();
+            Insegnamento::factory(1)->create();
     }
 }

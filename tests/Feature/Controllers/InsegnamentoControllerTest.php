@@ -5,6 +5,7 @@ namespace Tests\Feature\Controllers;
 use Tests\TestCase;
 use App\Models\SchedeOpis;
 use App\Models\Insegnamento;
+use PHPUnit\Framework\Attributes\Test;
 use App\Http\Resources\CoarseInsegnamento;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,7 +14,7 @@ class InsegnamentoControllerTest extends TestCase
 {
     use RefreshDatabase; 
 
-    /** @test */
+    #[Test]
     public function can_display_insegnamenti_as_a_json(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class); 
@@ -25,7 +26,7 @@ class InsegnamentoControllerTest extends TestCase
         $response->assertStatus(200); 
     }
 
-    /** @test */
+    #[Test]
     public function cannot_display_insegnamenti_without_anno_accademico(): void 
     {
         $response = $this->json('GET', 'api/v2/insegnamento'); 
@@ -33,7 +34,7 @@ class InsegnamentoControllerTest extends TestCase
         $response->assertStatus(422); 
     }
 
-    /** @test */
+    #[Test]
     public function can_return_the_full_list_of_insegnamenti(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class); 
@@ -46,7 +47,7 @@ class InsegnamentoControllerTest extends TestCase
         $response->assertJson(Insegnamento::all()->toArray()); 
     }
 
-    /** @test */
+    #[Test]
     public function can_display_insegnamento_schede_opis(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class); 
@@ -81,7 +82,7 @@ class InsegnamentoControllerTest extends TestCase
         $response->assertJson($dataToArray); 
     }
 
-    /** @test */
+    #[Test]
     public function cannot_display_insegnamento_schede_opis_without_valid_parameters(): void 
     {
         $response = $this->json('GET', 'api/v2/insegnamento/1/schedeopis');
@@ -89,7 +90,7 @@ class InsegnamentoControllerTest extends TestCase
         $response->assertStatus(422);  
     }
 
-    /** @test */
+    #[Test]
     public function can_display_insegnamento_schede_opis_with_id(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class); 
@@ -108,9 +109,8 @@ class InsegnamentoControllerTest extends TestCase
     /**
      * Preambolo: prima di cimentarsi nella comprensione del test, leggere
      * lo scenario presentato nel seeder InsegnamentoCanaliSeeder. 
-     * 
-     * @test
     */
+    #[Test]
     public function can_get_coarse_data_using_unict_attributes(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class); 
@@ -139,9 +139,8 @@ class InsegnamentoControllerTest extends TestCase
      * Si vuole provare che, considerato il canale AL del corso di architettura, 
      * non siano presenti anche i canali MZ, ma al più i corsi di anni precedenti
      * esenti dalla suddivisione in canali. 
-     * 
-     * @test
     */
+    #[Test]
     public function can_get_linear_history_of_insegnamento_using_coarse_api(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class); 

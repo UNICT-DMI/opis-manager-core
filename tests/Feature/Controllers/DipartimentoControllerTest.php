@@ -4,6 +4,7 @@ namespace Tests\Feature\Controllers;
 
 use Tests\TestCase;
 use App\Models\Dipartimento;
+use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -22,7 +23,7 @@ class DipartimentoControllerTest extends TestCase
         'errors' => ['anno_accademico' => ['The anno accademico field is required.']]
     ];  
 
-    /** @test */
+    #[Test]
     public function can_return_dipartimenti_as_a_json(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -33,7 +34,7 @@ class DipartimentoControllerTest extends TestCase
         $response->assertJson(Dipartimento::where('anno_accademico', '2017/2018')->get()->toArray()); 
     }
 
-    /** @test */
+    #[Test]
     public function cannot_return_dipartimenti_without_anno_accademico(): void
     {
         $response = $this->json('GET', '/api/v2/dipartimento');
@@ -42,7 +43,7 @@ class DipartimentoControllerTest extends TestCase
         $response->assertJson($this->missingAnnoAccademicoJson); 
     }
 
-    /** @test */
+    #[Test]
     public function can_return_the_full_list_of_dipartimenti(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -52,7 +53,7 @@ class DipartimentoControllerTest extends TestCase
         $response->assertJson(Dipartimento::all()->toArray()); 
     }
 
-    /** @test */
+    #[Test]
     public function can_return_dipartimento_corsi_di_studi(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class); 
@@ -70,7 +71,7 @@ class DipartimentoControllerTest extends TestCase
         $response->assertJson($dipartimento->corsiDiStudi->toArray()); 
     }
 
-    /** @test */
+    #[Test]
     public function cannot_return_dipartimento_corsi_di_studi_without_anno_accademico(): void
     {
         $response = $response = $this->json('GET', '/api/v2/dipartimento/1/cds');
@@ -79,7 +80,7 @@ class DipartimentoControllerTest extends TestCase
         $response->assertJson($this->missingAnnoAccademicoJson); 
     }
 
-    /** @test */
+    #[Test]
     public function can_return_dipartimento_corsi_di_studi_using_id(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class); 

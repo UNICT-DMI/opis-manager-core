@@ -5,16 +5,17 @@ namespace Tests\Unit\Traits;
 use Tests\TestCase;
 use App\Models\CorsoDiStudi;
 use App\Models\Dipartimento;
+use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class OpisModelFinderTest extends TestCase
 {
     use RefreshDatabase; 
 
-    /** @test */
+    #[Test]
     public function can_find_dipartimento_with_finder(): void
     {
-        \factory(Dipartimento::class)->create(); 
+        Dipartimento::factory()->create(); 
         $conventional = Dipartimento::first(); 
     
         $withFinder = Dipartimento::opisFindOrFail(
@@ -25,7 +26,7 @@ class OpisModelFinderTest extends TestCase
         $this->assertEquals($conventional->id, $withFinder->id);
     }
 
-    /** @test */
+    #[Test]
     public function can_find_corso_di_studi_with_finder(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);

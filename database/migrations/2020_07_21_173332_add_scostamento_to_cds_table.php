@@ -18,10 +18,10 @@ class AddScostamentoToCdsTable extends Migration
             $defaultScostamentoNumerosita = config('opis.scostamento.numerosita_schede'); 
             $defaultScostamentoMedia      = config('opis.scostamento.media_di_valutazione'); 
 
-            $table->float('scostamento_numerosita', '10', '2')
+            $table->double('scostamento_numerosita')
                 ->default($defaultScostamentoNumerosita); 
 
-            $table->float('scostamento_media', '10', '2')
+            $table->double('scostamento_media')
                 ->default($defaultScostamentoMedia); 
 
         });

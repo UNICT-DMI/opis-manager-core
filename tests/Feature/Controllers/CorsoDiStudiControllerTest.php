@@ -5,6 +5,7 @@ namespace Tests\Feature\Controllers;
 use App\User;
 use Tests\TestCase;
 use App\Models\CorsoDiStudi;
+use PHPUnit\Framework\Attributes\Test;
 use App\Http\Resources\CoarseCorsoDiStudi;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -81,7 +82,7 @@ class CorsoDiStudiControllerTest extends TestCase
         'errors' => ['anno_accademico' => ['The anno accademico field is required.']]
     ];  
 
-    /** @test */
+    #[Test]
     public function can_return_corsi_di_studi_as_a_json(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -97,7 +98,7 @@ class CorsoDiStudiControllerTest extends TestCase
         $response->assertJson(CorsoDiStudi::where('anno_accademico', '2017/2018')->get()->toArray()); 
     }
 
-    /** @test */
+    #[Test]
     public function cannot_return_corsi_di_studi_without_anno_accademico(): void
     {
         $response = $response = $this->json('GET', '/api/v2/cds');
@@ -106,7 +107,7 @@ class CorsoDiStudiControllerTest extends TestCase
         $response->assertJson($this->missingAnnoAccademicoJson); 
     }
 
-    /** @test */
+    #[Test]
     public function can_return_the_full_list_of_corsi_di_studi(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -117,7 +118,7 @@ class CorsoDiStudiControllerTest extends TestCase
         $response->assertJson(CorsoDiStudi::all()->toArray()); 
     }
 
-    /** @test */
+    #[Test]
     public function can_return_corso_di_studi_insegnamenti(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -136,7 +137,7 @@ class CorsoDiStudiControllerTest extends TestCase
         $response->assertJson($cds->insegnamenti->toArray()); 
     }
 
-    /** @test */
+    #[Test]
     public function cannot_return_corso_di_studi_insegnamenti_without_anno_accademico(): void
     {
         $response = $response = $this->json('GET', '/api/v2/cds/1/insegnamenti');
@@ -145,7 +146,7 @@ class CorsoDiStudiControllerTest extends TestCase
         $response->assertJson($this->missingAnnoAccademicoJson); 
     }
 
-    /** @test */
+    #[Test]
     public function can_return_corso_di_studi_insegnamenti_with_id(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -160,14 +161,14 @@ class CorsoDiStudiControllerTest extends TestCase
         $response->assertJson($cds->insegnamenti->toArray()); 
     }
 
-    /** @test */
+    #[Test]
     public function can_update_corso_di_studi_if_logged_in(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class);
         $this->seed(\CorsoDiStudiTableSeeder::class);
 
         $cds = CorsoDiStudi::first(); 
-        $user = factory(User::class)->create();
+        $user = User::factory()->create();
 
         $updates = [
             'pesi_domande' => $this->validSampleJson, 
@@ -181,7 +182,7 @@ class CorsoDiStudiControllerTest extends TestCase
         $response->assertOk();
     }
 
-    /** @test */
+    #[Test]
     public function cannot_update_pesi_domande_without_being_logged_in(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -197,16 +198,15 @@ class CorsoDiStudiControllerTest extends TestCase
      * I gruppi che contengono domande tale che la somma dei pesi sia maggiore
      * o uguale ad 1 sono da considerare inconsistenti. Pertanto, non dovrebbe 
      * essere salvato un json che contenga gruppi inconsistenti. 
-     * 
-     * @test
     */
+    #[Test]
     public function cannot_edit_pesi_domande_into_cds_with_greater_than_one_sum(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class);
         $this->seed(\CorsoDiStudiTableSeeder::class);
 
         $cds = CorsoDiStudi::first(); 
-        $user = factory(User::class)->create();
+        $user = User::factory()->create();
         $updates = ['pesi_domande' => $this->sumGreaterThanOneSampleJson];  
 
         $response = $this->actingAs($user)
@@ -219,16 +219,15 @@ class CorsoDiStudiControllerTest extends TestCase
      * il parametro json passato alla api dovrebbe rispettare un rigido schema 
      * che indica la composizione dell'array di pesi. Se lo schema non è rispettato, 
      * allora l'api rifiuta l'update. 
-     * 
-     * @test
      */
+    #[Test]
     public function cannot_edit_pesi_domande_into_cds_with_an_invalid_json(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);
         $this->seed(\CorsoDiStudiTableSeeder::class);
 
         $cds = CorsoDiStudi::first(); 
-        $user = factory(User::class)->create();
+        $user = User::factory()->create();
         $updates = ['pesi_domande' => $this->invalidJsonSchemaSampleJson];  
 
         $response = $this->actingAs($user)
@@ -237,7 +236,7 @@ class CorsoDiStudiControllerTest extends TestCase
         $response->assertStatus(422);
     }
 
-    /** @test */
+    #[Test]
     public function can_get_all_schede_opis_relative_to_cds_corresponding_to_an_unict_id(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class);

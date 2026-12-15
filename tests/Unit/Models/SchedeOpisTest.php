@@ -5,6 +5,7 @@ namespace Tests\Unit\Models;
 use Tests\TestCase;
 use App\Models\SchedeOpis;
 use App\Models\Insegnamento;
+use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -12,7 +13,7 @@ class SchedeOpisTest extends TestCase
 {
     use RefreshDatabase; 
 
-    /** @test */
+    #[Test]
     public function can_get_insegnamento(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -28,7 +29,7 @@ class SchedeOpisTest extends TestCase
         $this->assertEquals($schedeOpis->id_insegnamento, $insegnamento->id); 
     }
 
-    /** @test */
+    #[Test]
     public function insegnamento_attribute_is_instance_of_insegnamento(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -37,7 +38,7 @@ class SchedeOpisTest extends TestCase
         $this->assertTrue(SchedeOpis::first()->insegnamento instanceof Insegnamento); 
     }
 
-    /** @test */
+    #[Test]
     public function corso_di_studi_function_is_instance_of_belongsTo(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);

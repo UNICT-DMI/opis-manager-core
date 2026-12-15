@@ -14,6 +14,6 @@ class SchedeOpisTableSeeder extends Seeder
      */
     public function run()
     {
-        factory(SchedeOpis::class, 200)->create(); 
+        SchedeOpis::factory(200)->create(); 
     }
 }

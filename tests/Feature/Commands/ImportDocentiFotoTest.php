@@ -8,6 +8,7 @@ use App\Models\DocenteFoto;
 use App\Models\Insegnamento;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
+use PHPUnit\Framework\Attributes\Test;
 use App\Http\Controllers\DocenteController;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -32,7 +33,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->seed(\CorsoDiStudiTableSeeder::class);
 
         foreach (['ALLEGRA DARIO', 'ZAPPALA\' GIUSEPPE', 'ROSSI MARIO', 'CAVALLARO ANDREA', 'GRECO ANTONIO LUCA', 'GRECO ANTONIO MARIA'] as $docente) {
-            factory(Insegnamento::class)->create([
+            Insegnamento::factory()->create([
                 'docente'   => $docente,
                 'id_cds'    => CorsoDiStudi::first()->id,
             ]);
@@ -71,7 +72,7 @@ class ImportDocentiFotoTest extends TestCase
         return "<table>$righe</table>";
     }
 
-    /** @test */
+    #[Test]
     public function stores_the_photo_of_each_teacher_found_in_the_opis_data(): void
     {
         Http::fake([
@@ -113,7 +114,7 @@ class ImportDocentiFotoTest extends TestCase
         });
     }
 
-    /** @test */
+    #[Test]
     public function matches_a_name_with_extra_middle_names_only_when_unambiguous(): void
     {
         Http::fake([
@@ -139,7 +140,7 @@ class ImportDocentiFotoTest extends TestCase
         });
     }
 
-    /** @test */
+    #[Test]
     public function a_longer_name_never_takes_the_photo_of_a_teacher_listed_exactly(): void
     {
         Http::fake([
@@ -161,7 +162,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertNull(DocenteFoto::find('andrea-cavallaro'));
     }
 
-    /** @test */
+    #[Test]
     public function looks_on_the_next_site_when_the_first_has_no_photo(): void
     {
         Http::fake([
@@ -177,7 +178,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertEquals('https://www.dieei.unict.it/foto_docenti/9.jpg', DocenteFoto::find('giuseppe-zappala')->foto_url);
     }
 
-    /** @test */
+    #[Test]
     public function keeps_the_stored_photo_when_the_profile_fails_to_load(): void
     {
         DocenteFoto::create([
@@ -198,7 +199,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertNotNull(DocenteFoto::find('allegra-dario'));
     }
 
-    /** @test */
+    #[Test]
     public function can_skip_teachers_that_already_have_a_photo(): void
     {
         DocenteFoto::create([
@@ -220,7 +221,7 @@ class ImportDocentiFotoTest extends TestCase
         });
     }
 
-    /** @test */
+    #[Test]
     public function drops_a_photo_removed_from_the_profile(): void
     {
         DocenteFoto::create([
@@ -241,7 +242,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertNull(DocenteFoto::find('allegra-dario'));
     }
 
-    /** @test */
+    #[Test]
     public function finds_teachers_listed_only_by_a_course(): void
     {
         $codice = Insegnamento::where('docente', 'ROSSI MARIO')->value('codice_gomp');
@@ -272,7 +273,7 @@ class ImportDocentiFotoTest extends TestCase
         });
     }
 
-    /** @test */
+    #[Test]
     public function a_teacher_verified_on_one_site_is_followed_to_the_others(): void
     {
         $codice = Insegnamento::where('docente', 'ROSSI MARIO')->value('codice_gomp');
@@ -291,7 +292,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertEquals('https://web.dmi.unict.it/foto_docenti/5.jpg', DocenteFoto::find('mario-rossi')->foto_url);
     }
 
-    /** @test */
+    #[Test]
     public function a_course_listing_needs_a_shared_course_and_a_single_person(): void
     {
         $this->fotoSalvata('andrea-cavallaro', 'https://web.dmi.unict.it/docenti/andrea.cavallaro');
@@ -317,7 +318,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertEquals(0, DocenteFoto::count());
     }
 
-    /** @test */
+    #[Test]
     public function a_staff_profile_of_a_namesake_gives_way_to_the_one_found_by_course(): void
     {
         DocenteFoto::create([
@@ -380,7 +381,7 @@ class ImportDocentiFotoTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function a_staff_profile_that_does_not_say_whose_it_is_comes_after_the_one_found_by_course(): void
     {
         $this->fakeRossi(self::profilo('/foto_docenti/altro.jpg'), self::profilo('/foto_docenti/5.jpg', 'Yg=='));
@@ -388,7 +389,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertEquals('https://web.dmi.unict.it/foto_docenti/5.jpg', DocenteFoto::find('mario-rossi')->foto_url);
     }
 
-    /** @test */
+    #[Test]
     public function an_empty_staff_profile_does_not_hide_the_one_found_by_course(): void
     {
         $this->fakeRossi(self::profilo(null), self::profilo('/foto_docenti/5.jpg', 'Yg=='));
@@ -396,7 +397,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertEquals('https://web.dmi.unict.it/foto_docenti/5.jpg', DocenteFoto::find('mario-rossi')->foto_url);
     }
 
-    /** @test */
+    #[Test]
     public function uses_the_staff_profile_when_the_one_found_by_course_has_no_photo(): void
     {
         $this->fakeRossi(self::profilo('/foto_docenti/7.jpg'), self::profilo(null));
@@ -404,7 +405,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertEquals('https://web.dmi.unict.it/foto_docenti/7.jpg', DocenteFoto::find('mario-rossi')->foto_url);
     }
 
-    /** @test */
+    #[Test]
     public function a_name_alone_does_not_replace_a_stored_photo_when_a_course_page_fails(): void
     {
         $this->fotoSalvata('mario-rossi', 'https://www.dieei.unict.it/docenti/m.rossi');
@@ -413,7 +414,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertEquals('https://web.dmi.unict.it/foto_docenti/salvata.jpg', DocenteFoto::find('mario-rossi')->foto_url);
     }
 
-    /** @test */
+    #[Test]
     public function a_name_alone_does_not_replace_a_photo_of_another_site_in_a_run_limited_to_one(): void
     {
         $this->fotoSalvata('mario-rossi', 'https://www.dieei.unict.it/docenti/uid.Yg==');
@@ -422,7 +423,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertEquals('https://web.dmi.unict.it/foto_docenti/salvata.jpg', DocenteFoto::find('mario-rossi')->foto_url);
     }
 
-    /** @test */
+    #[Test]
     public function a_longer_name_does_not_replace_a_stored_photo_when_a_staff_list_fails(): void
     {
         $this->fotoSalvata('mario-rossi', 'https://www.dieei.unict.it/docenti/mario.rossi');
@@ -440,7 +441,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertEquals('https://web.dmi.unict.it/foto_docenti/salvata.jpg', DocenteFoto::find('mario-rossi')->foto_url);
     }
 
-    /** @test */
+    #[Test]
     public function a_name_alone_does_not_replace_a_stored_photo_when_its_profile_fails(): void
     {
         $this->fotoSalvata('mario-rossi', 'https://web.dmi.unict.it/docenti/mario.rossi');
@@ -459,7 +460,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertEquals('https://web.dmi.unict.it/foto_docenti/salvata.jpg', DocenteFoto::find('mario-rossi')->foto_url);
     }
 
-    /** @test */
+    #[Test]
     public function a_kept_photo_is_still_checked_on_its_own_site(): void
     {
         $this->fotoSalvata('mario-rossi', 'https://www.dieei.unict.it/docenti/m.rossi');
@@ -477,7 +478,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertEquals('https://www.dieei.unict.it/foto_docenti/nuova.jpg', DocenteFoto::find('mario-rossi')->foto_url);
     }
 
-    /** @test */
+    #[Test]
     public function drops_a_photo_found_by_course_once_the_staff_profile_has_none(): void
     {
         $this->fotoSalvata('mario-rossi', 'https://web.dmi.unict.it/docenti/uid.Yg==');
@@ -486,7 +487,7 @@ class ImportDocentiFotoTest extends TestCase
         $this->assertNull(DocenteFoto::find('mario-rossi'));
     }
 
-    /** @test */
+    #[Test]
     public function reads_the_law_department_site(): void
     {
         $siti = array_filter((require config_path('docenti.php'))['foto']['siti'], function (array $sito) {

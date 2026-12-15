@@ -23,6 +23,6 @@ class UserTableSeeder extends Seeder
             'password'  => Hash::make('Password33'), 
         ]); 
 
-        factory(User::class, 5)->create(); 
+        User::factory(5)->create(); 
     }
 }

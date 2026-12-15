@@ -1,21 +1,28 @@
 <?php
 
-/** @var \Illuminate\Database\Eloquent\Factory $factory */
+namespace Database\Factories;
 
-use App\Model;
 use App\Models\CorsoDiStudi;
 use App\Models\Dipartimento;
-use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-$factory->define(CorsoDiStudi::class, function (Faker $faker) {
-    
-    $maxDipartimentoProgressive = Dipartimento::max('id'); 
-    
-    return [
-        'unict_id'          => $faker->unique()->bothify('?##'), 
-        'nome'              => 'Corso di ' . $faker->word, 
-        'classe'            => $faker->bothify('?-##'), 
-        'anno_accademico'   => '2017/2018', 
-        'id_dipartimento'   => 1 + (rand() % $maxDipartimentoProgressive), 
-    ];
-});
+class CorsoDiStudiFactory extends Factory
+{
+    /**
+     * @var string
+     */
+    protected $model = CorsoDiStudi::class;
+
+    public function definition(): array
+    {
+        $maxDipartimentoProgressive = Dipartimento::max('id');
+
+        return [
+            'unict_id'          => $this->faker->unique()->bothify('?##'),
+            'nome'              => 'Corso di ' . $this->faker->word,
+            'classe'            => $this->faker->bothify('?-##'),
+            'anno_accademico'   => '2017/2018',
+            'id_dipartimento'   => 1 + (rand() % $maxDipartimentoProgressive),
+        ];
+    }
+}

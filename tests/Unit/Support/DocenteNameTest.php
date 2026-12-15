@@ -4,10 +4,11 @@ namespace Tests\Unit\Support;
 
 use Tests\TestCase;
 use App\Support\DocenteName;
+use PHPUnit\Framework\Attributes\Test;
 
 class DocenteNameTest extends TestCase
 {
-    /** @test */
+    #[Test]
     public function same_key_regardless_of_case_order_and_spaces(): void
     {
         $this->assertEquals('allegra dario', DocenteName::key('ALLEGRA DARIO'));
@@ -16,14 +17,14 @@ class DocenteNameTest extends TestCase
         $this->assertEquals('allegra stefania', DocenteName::key('ALLEGRA STEFANIA'));
     }
 
-    /** @test */
+    #[Test]
     public function removes_accents_and_apostrophes(): void
     {
         $this->assertEquals('dario zappala', DocenteName::key("ZAPPALA' DARIO"));
         $this->assertEquals('dario zappala', DocenteName::key('Dario ZAPPALÀ'));
     }
 
-    /** @test */
+    #[Test]
     public function placeholders_and_empty_values_have_no_key(): void
     {
         $this->assertNull(DocenteName::key(null));
@@ -33,20 +34,20 @@ class DocenteNameTest extends TestCase
         $this->assertNull(DocenteName::key('Test Docente di'));
     }
 
-    /** @test */
+    #[Test]
     public function applies_aliases(): void
     {
         $this->assertEquals('chirinos karin', DocenteName::key('CHIIRINOS KARIN'));
         $this->assertEquals('calvi ilia valeria', DocenteName::key('CALVI VALERIA'));
     }
 
-    /** @test */
+    #[Test]
     public function slug_joins_tokens_with_dashes(): void
     {
         $this->assertEquals('allegra-dario', DocenteName::slug('allegra dario'));
     }
 
-    /** @test */
+    #[Test]
     public function display_name_uses_surname_from_mixed_case_variant(): void
     {
         $nome = DocenteName::displayName([
@@ -57,7 +58,7 @@ class DocenteNameTest extends TestCase
         $this->assertEquals('Allegra Dario', $nome);
     }
 
-    /** @test */
+    #[Test]
     public function display_name_skips_years_with_ambiguous_order(): void
     {
         $nome = DocenteName::displayName([
@@ -68,7 +69,7 @@ class DocenteNameTest extends TestCase
         $this->assertEquals('Allegra Dario', $nome);
     }
 
-    /** @test */
+    #[Test]
     public function display_name_prefers_most_recent_variant(): void
     {
         $nome = DocenteName::displayName([
@@ -79,7 +80,7 @@ class DocenteNameTest extends TestCase
         $this->assertEquals('Lo Faro Maria Jose\' Irene', $nome);
     }
 
-    /** @test */
+    #[Test]
     public function display_name_ignores_spellings_fixed_by_an_alias(): void
     {
         $nome = DocenteName::displayName([
@@ -90,7 +91,7 @@ class DocenteNameTest extends TestCase
         $this->assertEquals('Marranzano Marina', $nome);
     }
 
-    /** @test */
+    #[Test]
     public function display_name_prefers_reliable_years_over_mixed_case(): void
     {
         $nome = DocenteName::displayName([
@@ -101,7 +102,7 @@ class DocenteNameTest extends TestCase
         $this->assertEquals('Spatola Corrado', $nome);
     }
 
-    /** @test */
+    #[Test]
     public function capitalizes_the_letter_after_an_apostrophe(): void
     {
         $this->assertEquals('D\'Agata Antonio', DocenteName::displayName(['D\'AGATA ANTONIO' => ['2024/2025']]));

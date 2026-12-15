@@ -5,6 +5,7 @@ namespace Tests\Feature\Controllers;
 use App\User;
 use Tests\TestCase;
 use App\Models\Domanda;
+use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -31,7 +32,7 @@ class DomandaControllerTest extends TestCase
         ]
     JSON; 
 
-    /** @test */
+    #[Test]
     public function can_get_a_list_of_domande(): void
     {
         $this->seed(\StandardWeightSeeder::class);
@@ -41,7 +42,7 @@ class DomandaControllerTest extends TestCase
         $response->assertJson(Domanda::all()->toArray());  
     }
 
-    /** @test */
+    #[Test]
     public function cannot_update_group_if_sum_become_more_than_1(): void 
     {
         $this->seed(\StandardWeightSeeder::class);
@@ -53,7 +54,7 @@ class DomandaControllerTest extends TestCase
         $response->assertStatus(400); 
     }
 
-    /** @test */
+    #[Test]
     public function can_update_group_with_a_sum_less_than_1(): void 
     {
         $this->seed(\StandardWeightSeeder::class);
@@ -65,7 +66,7 @@ class DomandaControllerTest extends TestCase
         $response->assertOk(); 
     }
 
-    /** @test */
+    #[Test]
     public function cannot_update_without_authentication(): void 
     {
         $this->seed(\StandardWeightSeeder::class);
@@ -75,7 +76,7 @@ class DomandaControllerTest extends TestCase
         $response->assertUnauthorized(); 
     }
 
-    /** @test */
+    #[Test]
     public function can_update_if_authenticated(): void 
     {
         $this->seed(\StandardWeightSeeder::class);
@@ -87,7 +88,7 @@ class DomandaControllerTest extends TestCase
         $response->assertOk(); 
     }
 
-    /** @test */
+    #[Test]
     public function cannot_update_peso_standard_if_sum_is_more_than_1(): void
     {
         $this->seed(\StandardWeightSeeder::class);
@@ -104,7 +105,7 @@ class DomandaControllerTest extends TestCase
     }
 
 
-    /** @test */
+    #[Test]
     public function can_update_peso_standard_if_sum_is_less_than_1(): void
     {
         $this->seed(\StandardWeightSeeder::class);
@@ -118,7 +119,7 @@ class DomandaControllerTest extends TestCase
         $response->assertOk(); 
     }
 
-    /** @test */
+    #[Test]
     public function can_update_both_group_and_peso_standard(): void
     {
         $this->seed(\StandardWeightSeeder::class);
@@ -139,7 +140,7 @@ class DomandaControllerTest extends TestCase
         $response->assertOk(); 
     }
 
-    /** @test */
+    #[Test]
     public function can_update_all_domande_using_json(): void 
     {
         $this->seed(\StandardWeightSeeder::class);

@@ -4,6 +4,7 @@ namespace Tests\Unit\Rules;
 
 use App\Rules\MatchPesiSchema;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 class MatchPesiSchemaTest extends TestCase
 {
@@ -44,13 +45,13 @@ class MatchPesiSchemaTest extends TestCase
         $this->rule = new MatchPesiSchema(); 
     }
 
-    /** @test */
+    #[Test]
     public function validator_should_pass_valid_json_schema(): void
     {
         $this->assertTrue($this->rule->passes('pesi', $this->validJsonExample)); 
     }
 
-    /** @test */
+    #[Test]
     public function validator_should_reject_invalid_json_schema(): void
     {
         $this->assertFalse($this->rule->passes('pesi', $this->invalidJsonExample)); 

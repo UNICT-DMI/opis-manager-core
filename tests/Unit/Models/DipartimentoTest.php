@@ -5,6 +5,7 @@ namespace Tests\Unit\Models;
 use Tests\TestCase;
 use App\Models\CorsoDiStudi;
 use App\Models\Dipartimento;
+use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,7 +14,7 @@ class DipartimentoTest extends TestCase
 {
     use RefreshDatabase; 
 
-    /** @test */
+    #[Test]
     public function can_get_corsi_di_studi(): void 
     {
         $dipartimento = Dipartimento::factory()->create(); 
@@ -24,7 +25,7 @@ class DipartimentoTest extends TestCase
         $this->assertEquals($dipartimento->corsiDiStudi[0]->id, $corsoDiStudi->id); 
     }
 
-    /** @test */
+    #[Test]
     public function corsi_di_studi_attribute_is_istance_of_collection(): void 
     {
         $dipartimento = Dipartimento::factory()->create(); 
@@ -32,7 +33,7 @@ class DipartimentoTest extends TestCase
         $this->assertTrue($dipartimento->corsiDiStudi instanceof Collection); 
     }
 
-    /** @test */
+    #[Test]
     public function corsi_di_studi_elements_are_instance_of_corso_di_studi(): void 
     {
         $dipartimento = Dipartimento::factory()->create(); 
@@ -43,7 +44,7 @@ class DipartimentoTest extends TestCase
         $this->assertTrue($dipartimento->corsiDiStudi[0] instanceof CorsoDiStudi); 
     }
 
-    /** @test */
+    #[Test]
     public function corsi_di_studi_function_is_istance_of_relation(): void 
     {
         $dipartimento = Dipartimento::factory()->create(); 

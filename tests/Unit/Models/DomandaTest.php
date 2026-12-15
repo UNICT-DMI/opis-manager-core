@@ -5,6 +5,7 @@ namespace Tests\Unit\Models;
 use Tests\TestCase;
 use App\Models\Domanda;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class DomandaTest extends TestCase 
@@ -30,7 +31,7 @@ class DomandaTest extends TestCase
         ]
     JSON; 
 
-    /** @test */
+    #[Test]
     public function can_update_all_domande_with_a_valid_json(): void 
     {
         $this->seed(\StandardWeightSeeder::class);

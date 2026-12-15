@@ -8,6 +8,7 @@ use App\Models\Insegnamento;
 use App\Models\SchedeOpis;
 use App\Models\DocenteFoto;
 use Illuminate\Support\Facades\Cache;
+use PHPUnit\Framework\Attributes\Test;
 use App\Http\Controllers\DocenteController;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -44,7 +45,7 @@ class DocenteControllerTest extends TestCase
         }
     }
 
-    /** @test */
+    #[Test]
     public function groups_name_variants_into_one_docente(): void
     {
         $response = $this->json('GET', 'api/v2/docenti');
@@ -72,7 +73,7 @@ class DocenteControllerTest extends TestCase
         $this->assertEquals(['ALLEGRA DARIO', 'ALLEGRA Dario', 'DARIO ALLEGRA'], $varianti);
     }
 
-    /** @test */
+    #[Test]
     public function returns_insegnamenti_of_a_docente_with_cds_and_dipartimento(): void
     {
         $cds = CorsoDiStudi::first();
@@ -93,7 +94,7 @@ class DocenteControllerTest extends TestCase
         $response->assertJsonPath('insegnamenti.0.dipartimento.nome', $cds->dipartimento->nome);
     }
 
-    /** @test */
+    #[Test]
     public function returns_the_schede_opis_of_each_insegnamento(): void
     {
         $audio = Insegnamento::where('nome', 'AUDIO PROCESSING')->first();
@@ -109,7 +110,7 @@ class DocenteControllerTest extends TestCase
         $response->assertJsonPath('insegnamenti.1.schedeopis', null);
     }
 
-    /** @test */
+    #[Test]
     public function returns_the_photo_of_each_docente_when_known(): void
     {
         DocenteFoto::create([
@@ -129,7 +130,7 @@ class DocenteControllerTest extends TestCase
             ->assertJsonPath('foto', null);
     }
 
-    /** @test */
+    #[Test]
     public function unknown_docente_returns_not_found(): void
     {
         $this->json('GET', 'api/v2/docenti/nessuno-sconosciuto/insegnamenti')

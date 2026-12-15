@@ -6,6 +6,7 @@ use App\User;
 use Tests\TestCase;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Foundation\Testing\WithFaker;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,7 +15,7 @@ class AuthenticationControllerTest extends TestCase
 {   
     use RefreshDatabase; 
 
-    /** @test */
+    #[Test]
     public function user_can_singup_with_valid_data(): void 
     {
         $response = $this->post('api/auth/signup', [
@@ -29,7 +30,7 @@ class AuthenticationControllerTest extends TestCase
         $response->assertStatus(200); 
     }
 
-    /** @test */
+    #[Test]
     public function user_cannot_signup_with_already_taken_email(): void
     {
         $user = User::factory()->create(); 
@@ -45,7 +46,7 @@ class AuthenticationControllerTest extends TestCase
         $response->assertStatus(422); 
     }
 
-    /** @test */
+    #[Test]
     public function user_cannot_signup_with_weak_password(): void
     {
         $response = $this->json('POST', 'api/auth/signup', [
@@ -59,7 +60,7 @@ class AuthenticationControllerTest extends TestCase
         $response->assertStatus(422); 
     }
 
-    /** @test */
+    #[Test]
     public function user_password_is_hashed_in_database(): void
     {
         $response = $this->post('api/auth/signup', [
@@ -74,7 +75,7 @@ class AuthenticationControllerTest extends TestCase
         $this->assertTrue(Hash::check('Password33', $newUser->password)); 
     }
 
-    /** @test */
+    #[Test]
     public function user_can_retrieve_jwt_with_credentials(): void
     {
         $user = User::factory()->create(); 
@@ -88,7 +89,7 @@ class AuthenticationControllerTest extends TestCase
         $response->assertJsonStructure(['access_token', 'token_type', 'expires_in']); 
     }
 
-    /** @test */
+    #[Test]
     public function user_cannot_retrieve_jwt_with_invalid_credentials(): void
     {
         $user = User::factory()->create(); 
@@ -101,7 +102,7 @@ class AuthenticationControllerTest extends TestCase
         $response->assertStatus(Response::HTTP_UNAUTHORIZED); 
     }
 
-    /** @test */
+    #[Test]
     public function user_can_refresh_token(): void
     {
         $user = User::factory()->create(); 
@@ -114,7 +115,7 @@ class AuthenticationControllerTest extends TestCase
         $response->assertJsonStructure(['access_token', 'token_type', 'expires_in']);
     }
 
-    /** @test */
+    #[Test]
     public function token_is_invalidated_after_refresh(): void
     {
         $user = User::factory()->create(); 
@@ -126,7 +127,7 @@ class AuthenticationControllerTest extends TestCase
         $this->assertFalse(JWTAuth::check($token)); 
     }
 
-    /** @test */
+    #[Test]
     public function user_can_logout(): void
     {
         $user = User::factory()->create(); 
@@ -138,7 +139,7 @@ class AuthenticationControllerTest extends TestCase
         $response->assertStatus(200); 
     }
 
-    /** @test */
+    #[Test]
     public function token_is_invalidated_after_logout(): void
     {
         $user = User::factory()->create(); 
@@ -150,7 +151,7 @@ class AuthenticationControllerTest extends TestCase
         $this->assertFalse(JWTAuth::check($token));
     }
 
-    /** @test */
+    #[Test]
     public function authenticated_user_can_retrieve_its_informations(): void
     {
         $user = User::factory()->create();

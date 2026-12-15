@@ -4,6 +4,7 @@ namespace Tests\Unit\Rules;
 
 use App\Rules\PesiBilanciati;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 class PesiBilanciatiTest extends TestCase
 {
@@ -44,13 +45,13 @@ class PesiBilanciatiTest extends TestCase
         $this->rule = new PesiBilanciati(); 
     }
 
-    /** @test */
+    #[Test]
     public function invalid_json_with_greater_sum_than_one_must_not_pass(): void 
     {
         $this->assertFalse($this->rule->passes('pesi', $this->invalidJsonExample)); 
     }
 
-    /** @test */
+    #[Test]
     public function valid_json_with_lesser_sum_than_one_must_pass(): void 
     {
         $this->assertTrue($this->rule->passes('pesi', $this->validJsonExample)); 

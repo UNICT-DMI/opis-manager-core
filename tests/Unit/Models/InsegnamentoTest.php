@@ -6,6 +6,7 @@ use Tests\TestCase;
 use App\Models\SchedeOpis;
 use App\Models\CorsoDiStudi;
 use App\Models\Insegnamento;
+use PHPUnit\Framework\Attributes\Test;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,7 +16,7 @@ class InsegnamentoTest extends TestCase
 {
     use RefreshDatabase; 
 
-    /** @test */
+    #[Test]
     public function can_get_corso_di_studi(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -31,7 +32,7 @@ class InsegnamentoTest extends TestCase
         $this->assertEquals($insegnamento->id_cds, $corsoDiStudi->id); 
     }
 
-    /** @test */
+    #[Test]
     public function corso_di_studi_attribute_is_instance_of_corso_di_studi(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -40,7 +41,7 @@ class InsegnamentoTest extends TestCase
         $this->assertTrue(Insegnamento::first()->corsoDiStudi instanceof CorsoDiStudi); 
     }
 
-    /** @test */
+    #[Test]
     public function corso_di_studi_function_is_instance_of_belongsTo(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -49,7 +50,7 @@ class InsegnamentoTest extends TestCase
         $this->assertTrue(Insegnamento::first()->corsoDiStudi() instanceof BelongsTo); 
     }
 
-    /** @test */
+    #[Test]
     public function can_get_schede_opis(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -65,7 +66,7 @@ class InsegnamentoTest extends TestCase
         $this->assertEquals($insegnamento->schedeOpis->id, $schedeOpis->id); 
     }
 
-    /** @test */
+    #[Test]
     public function schede_opis_attribute_is_instance_of_SchedeOpis(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -75,7 +76,7 @@ class InsegnamentoTest extends TestCase
         $this->assertTrue(Insegnamento::first()->schedeOpis instanceof SchedeOpis); 
     }
 
-    /** @test */
+    #[Test]
     public function schede_opis_function_is_instance_of_has_one(): void
     {
         $this->seed(\DipartimentoTableSeeder::class);
@@ -85,7 +86,7 @@ class InsegnamentoTest extends TestCase
         $this->assertTrue(Insegnamento::first()->schedeOpis() instanceof HasOne); 
     }
 
-    /** @test */
+    #[Test]
     public function insegnamenti_elements_are_instance_of_instagnamento(): void 
     {
         $this->seed(\DipartimentoTableSeeder::class);

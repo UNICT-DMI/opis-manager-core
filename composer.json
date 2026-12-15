@@ -11,7 +11,7 @@
         "php": "^8.3",
         "guzzlehttp/guzzle": "^7.0.1",
         "justinrainbow/json-schema": "^5.2",
-        "laravel/framework": "^11.0",
+        "laravel/framework": "^12.0",
         "laravel/tinker": "^2.0",
         "laravel/ui": "^4.0",
         "tymon/jwt-auth": "^2.0"

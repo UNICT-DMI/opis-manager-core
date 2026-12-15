@@ -20,9 +20,6 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
 
 Route::group(['prefix' => 'auth'], function() {
 
-    Route::post('signup', 'Auth\AuthenticationController@signup')
-        ->name('auth.signup'); 
-
     Route::post('login', 'Auth\AuthenticationController@login')
         ->name('auth.login'); 
 

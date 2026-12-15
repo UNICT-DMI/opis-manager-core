@@ -116,6 +116,14 @@ $ php artisan docenti:foto
 
 `--sito=web.dmi.unict.it` limits a run to one site (a photo found on another site is then kept, unless this one is matched by a course code; teachers with the same name on different sites are only told apart by a full run), and `--solo-mancanti` skips the teachers that already have a photo.
 
+### Users
+
+Accounts are only for the maintainers. Create one from the command line, which asks for the password:
+
+```sh
+$ php artisan utenti:crea Mario Rossi mario.rossi@example.com
+```
+
 ## Docker Compose
 
 Configure the .env file using as `DB_HOST=db`, keep the variable`DB_PASSWORD=` empty.

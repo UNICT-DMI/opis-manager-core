@@ -2,35 +2,22 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\User;
 use Illuminate\Http\Request;
 use App\Http\Requests\LoginRequest;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\SignupRequest;
 use Illuminate\Support\Facades\Auth;
+use Tymon\JWTAuth\Exceptions\JWTException;
 use Symfony\Component\HttpFoundation\Response;
 
 class AuthenticationController extends Controller
 {  
     
-    public function __costruct()
+    public function __construct()
     {
-        $this->middleware('auth:api', ['except' => ['login', 'signup']]); 
+        // refresh also accepts expired tokens, which auth:api would reject
+        $this->middleware('auth:api', ['except' => ['login', 'refresh']]); 
     }
 
-    /**
-     * Registra un utente nel database
-     *
-     * @param  SignupRequest $request
-     * @return Response
-     */
-    public function signup (SignupRequest $request): Response
-    {
-        $response = User::create($request->all()); 
-
-        return response()->json([]); 
-    }
-    
     /**
      * Autentica l'utente e ritorna il token jwt
      *
@@ -56,7 +43,13 @@ class AuthenticationController extends Controller
      */
     public function refresh(): Response
     {
-        return $this->respondWithToken(auth()->refresh());
+        try {
+            $token = auth()->refresh();
+        } catch (JWTException $e) {
+            return response()->json(['message' => 'Unauthenticated.'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        return $this->respondWithToken($token);
     }
 
    /**

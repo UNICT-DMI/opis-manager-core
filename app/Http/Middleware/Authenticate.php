@@ -3,19 +3,24 @@
 namespace App\Http\Middleware;
 
 use Illuminate\Auth\Middleware\Authenticate as Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Symfony\Component\HttpFoundation\Response;
 
 class Authenticate extends Middleware
 {
     /**
-     * Get the path the user should be redirected to when they are not authenticated.
+     * Always answer 401: the API has no login page to redirect to.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return string|null
+     * @param  array  $guards
+     * @return void
+     *
+     * @throws \Illuminate\Http\Exceptions\HttpResponseException
      */
-    protected function redirectTo($request)
+    protected function unauthenticated($request, array $guards)
     {
-        if (! $request->expectsJson()) {
-            return route('login');
-        }
+        throw new HttpResponseException(
+            response()->json(['message' => 'Unauthenticated.'], Response::HTTP_UNAUTHORIZED)
+        );
     }
 }
